@@ -13,6 +13,23 @@ test("persona creation accepts the supported relationship and context fields", (
   if (result.success) assert.equal(result.data.themeKey, "violet");
 });
 
+test("persona creation treats null context fields as not provided", () => {
+  const result = createPersonaSchema.safeParse({
+    name: "Ece",
+    relationshipType: "crush",
+    whoIsThis: null,
+    thoughtsFeelings: null,
+    goals: null,
+    currentSituation: null,
+    communicationStyle: null,
+  });
+  assert.equal(result.success, true);
+  if (result.success) {
+    assert.equal(result.data.whoIsThis, undefined);
+    assert.equal(result.data.communicationStyle, undefined);
+  }
+});
+
 test("persona creation rejects unsupported relationships and malformed avatar URLs", () => {
   assert.equal(createPersonaSchema.safeParse({ name: "Ece", relationshipType: "family" }).success, false);
   assert.equal(

@@ -12,6 +12,9 @@ export const personaRelationshipSchema = z.enum([
 export const personaThemeSchema = z.enum(["violet", "rose", "ocean", "emerald", "amber"]);
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
+// Released mobile clients send null for context fields the user left empty.
+const createText = (max: number) =>
+  z.string().trim().max(max).nullish().transform((value) => value ?? undefined);
 
 const avatarFields = {
   avatarEmoji: z.string().trim().min(1).max(16).optional(),
@@ -25,11 +28,11 @@ export const createPersonaSchema = z.object({
   name: z.string().trim().min(1).max(80),
   relationshipType: personaRelationshipSchema,
   themeKey: personaThemeSchema.default("violet"),
-  whoIsThis: optionalText(2_000),
-  thoughtsFeelings: optionalText(2_000),
-  goals: optionalText(2_000),
-  currentSituation: optionalText(2_000),
-  communicationStyle: optionalText(1_000),
+  whoIsThis: createText(2_000),
+  thoughtsFeelings: createText(2_000),
+  goals: createText(2_000),
+  currentSituation: createText(2_000),
+  communicationStyle: createText(1_000),
   ...avatarFields,
 });
 
