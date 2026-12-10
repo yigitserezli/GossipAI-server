@@ -438,6 +438,9 @@ model Message {
   imageDescription String?
   tokensIn         Int?
   tokensOut        Int?
+  // Only client-addressable user turns carry reply lifecycle state.
+  replyStatus      String?
+  replyErrorCode   String?
   createdAt        DateTime     @default(now())
   conversation     Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
