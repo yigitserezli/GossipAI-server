@@ -267,69 +267,24 @@ body {
   }
 }
 
-/* Footer studio credit: on hover the otter swims, the name takes the accent
-   with an underline sweeping in, and the arrow nudges out. */
-.gai-made-by .gai-otter {
-  display: inline-block;
-  transform-origin: 50% 70%;
-  transition: transform 300ms var(--g-ease);
-}
-
-.gai-made-by .gai-made-by-name {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0% 1px;
+/* Footer studio credit, as on the other Otters sites: the logo rests at 70%
+   and on hover comes up to full and tips back a few degrees. */
+.gai-footer-maker img {
+  opacity: 0.7;
+  transform-origin: 12% 70%;
   transition:
-    color 200ms var(--g-ease),
-    background-size 320ms var(--g-ease);
+    opacity 250ms ease,
+    transform 500ms var(--g-ease);
 }
 
-.gai-made-by .gai-made-by-arrow {
-  opacity: 0.6;
-  transition:
-    transform 260ms var(--g-ease),
-    opacity 200ms var(--g-ease);
-}
-
-.gai-made-by:hover .gai-otter,
-.gai-made-by:focus-visible .gai-otter {
-  animation: gai-otter-swim 1100ms ease-in-out infinite;
-}
-
-.gai-made-by:hover .gai-made-by-name,
-.gai-made-by:focus-visible .gai-made-by-name {
-  color: var(--g-accent);
-  background-size: 100% 1px;
-}
-
-.gai-made-by:hover .gai-made-by-arrow,
-.gai-made-by:focus-visible .gai-made-by-arrow {
+.gai-footer-maker:hover img,
+.gai-footer-maker:focus-visible img {
   opacity: 1;
-  color: var(--g-accent);
-  transform: translate(2px, -2px);
-}
-
-@keyframes gai-otter-swim {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate(2px, -3px) rotate(-14deg);
-  }
-  50% {
-    transform: translate(4px, 0) rotate(0deg);
-  }
-  75% {
-    transform: translate(2px, -3px) rotate(14deg);
-  }
+  transform: rotate(-4deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gai-made-by .gai-otter,
-  .gai-made-by .gai-made-by-arrow {
-    animation: none !important;
+  .gai-footer-maker img {
     transform: none !important;
   }
 
