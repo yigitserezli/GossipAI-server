@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
-import { FileText, MessageCircleHeart, Route, ScanSearch } from "lucide-react";
+import { History, MessageSquareText, ScanSearch, UsersRound } from "lucide-react";
 import type { LandingCopy } from "@/components/app/landing/content";
 import { Reveal, SectionTitle } from "@/components/app/landing/primitives";
 
 const ICONS: ReactNode[] = [
-  <MessageCircleHeart key="reply" className="h-5 w-5" aria-hidden="true" />,
+  <UsersRound key="personas" className="h-5 w-5" aria-hidden="true" />,
   <ScanSearch key="analysis" className="h-5 w-5" aria-hidden="true" />,
-  <Route key="resolve" className="h-5 w-5" aria-hidden="true" />,
-  <FileText key="summary" className="h-5 w-5" aria-hidden="true" />,
+  <MessageSquareText key="whatsapp" className="h-5 w-5" aria-hidden="true" />,
+  <History key="memory" className="h-5 w-5" aria-hidden="true" />,
 ];
 
 export function LandingFeatureRealmSection({ copy }: { copy: LandingCopy }) {

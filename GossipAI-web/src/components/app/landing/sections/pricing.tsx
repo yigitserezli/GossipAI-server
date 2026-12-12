@@ -98,6 +98,7 @@ export function LandingPricingSection({
             blurb={copy.premiumBlurb}
             delay={80}
             features={[
+              copy.premiumCoreFeature,
               `${copy.dailyPromptLabel}: ${premiumPlan.dailyPromptLimit}`,
               copy.premiumReasoningFeature,
               copy.premiumPriorityFeature,
