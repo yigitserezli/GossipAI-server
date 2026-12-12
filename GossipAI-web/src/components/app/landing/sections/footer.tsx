@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { STORE_LINKS, isStoreLinkLive } from "@/config/store-links";
 import type { LandingCopy } from "@/components/app/landing/content";
@@ -62,10 +63,23 @@ export function LandingFooter({ copy, sectionHrefPrefix = "" }: { copy: LandingC
           <li><Link href="/data-deletion" className={linkClass}>Data deletion</Link></li>
         </FooterColumn>
       </div>
-      <div className="mx-auto w-full max-w-[1120px] border-t border-(--g-hairline) px-5 py-6 sm:px-8">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3 border-t border-(--g-hairline) px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="text-[13px] text-(--g-text-3)">
           © {new Date().getFullYear()} GossipAI. {copy.footerRights}
         </p>
+        <a
+          href="https://otters.studio"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="gai-made-by inline-flex items-center gap-1.5 self-start rounded-md text-[13px] text-(--g-text-3) transition-colors duration-200 hover:text-(--g-text-2) focus-visible:text-(--g-text-2) sm:self-auto"
+        >
+          <span>Made by</span>
+          <span className="gai-otter" aria-hidden="true">
+            🦦
+          </span>
+          <span className="gai-made-by-name font-semibold">Otters</span>
+          <ArrowUpRight className="gai-made-by-arrow h-3.5 w-3.5" aria-hidden="true" />
+        </a>
       </div>
     </footer>
   );
