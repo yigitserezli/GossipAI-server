@@ -1,12 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { LandingPage } from "@/components/app/landing-page";
 import type { SloganEntry } from "@/components/app/landing/types";
 
-const LandingPageNoSSR = dynamic(() => import("@/components/app/landing-page").then((mod) => mod.LandingPage), {
-    ssr: false,
-});
-
 export function LandingPageEntry({ slogans }: { slogans?: Record<string, SloganEntry> }) {
-    return <LandingPageNoSSR slogans={slogans} />;
+    return <LandingPage slogans={slogans} />;
 }

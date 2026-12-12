@@ -7,20 +7,26 @@ import type { LandingCopy } from "@/components/app/landing/content";
 import { APPLE_PATH, PlayIcon } from "@/components/app/landing/ui";
 import { cn } from "@/lib/utils";
 
+export type RevealMotion = "rise" | "title" | "card";
+
 /**
- * Fades its child in from just above as it scrolls into view, like the app's
- * FadeInDown. Server-rendered content stays visible: only an element still
- * below the fold on mount is hidden and then revealed, and reduced motion
- * skips it entirely.
+ * Brings its child in as it scrolls into view. Where the browser supports
+ * scroll-driven animations the motion is tied to the scroll position itself
+ * (see `[data-gai-scroll]` in globals.css), so it eases in and out with the
+ * page. Elsewhere it falls back to a one-time fade when the element first
+ * appears. Server-rendered content stays visible either way, and reduced
+ * motion skips it.
  */
 export function Reveal({
   children,
   delay = 0,
+  motion = "rise",
   className,
   as: Tag = "div",
 }: {
   children: ReactNode;
   delay?: number;
+  motion?: RevealMotion;
   className?: string;
   as?: "div" | "section" | "li" | "article";
 }) {
@@ -30,6 +36,7 @@ export function Reveal({
     const element = ref.current;
     if (!element || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (supportsScrollTimeline()) return;
     if (element.getBoundingClientRect().top < window.innerHeight) return;
 
     element.dataset.gaiReveal = "pending";
@@ -50,12 +57,53 @@ export function Reveal({
       ref={(node: HTMLElement | null) => {
         ref.current = node;
       }}
+      data-gai-scroll={motion}
       className={className}
-      style={{ "--gai-delay": `${delay}ms` } as CSSProperties}
+      style={{ "--gai-delay": `${delay}ms`, "--gai-shift": `${Math.round(delay * 0.9)}px` } as CSSProperties}
     >
       {children}
     </Tag>
   );
+}
+
+function supportsScrollTimeline() {
+  return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline: view()");
+}
+
+/**
+ * Plays the chat preview's little scene (the question, Gossip AI typing,
+ * then the read) once the phone is on screen. Until JS arms it the scene is
+ * simply shown complete, so nothing depends on the script running.
+ */
+function useChatScene() {
+  const ref = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const rect = element.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.85) {
+      element.dataset.scene = "play";
+      return;
+    }
+
+    element.dataset.scene = "armed";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        element.style.setProperty("--gai-intro", "0ms");
+        element.dataset.scene = "play";
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -20% 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return ref;
 }
 
 /** Staggered entrance on first paint, for content that is above the fold. */
@@ -140,11 +188,15 @@ export function SectionTitle({
 export function ChatPreview({ copy }: { copy: LandingCopy }) {
   const demo = copy.demo;
   const initial = demo.name.charAt(0);
+  const sceneRef = useChatScene();
 
   return (
     <figure
+      ref={(node: HTMLElement | null) => {
+        sceneRef.current = node;
+      }}
       aria-label={demo.caption}
-      className="relative mx-auto w-full max-w-[380px] overflow-hidden rounded-[44px] bg-[#0b0a0d] p-2 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.9),0_30px_80px_-40px_rgba(127,25,230,0.55)] ring-1 ring-white/10"
+      className="gai-chat relative mx-auto w-full max-w-[380px] overflow-hidden rounded-[44px] bg-[#0b0a0d] p-2 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.9),0_30px_80px_-40px_rgba(127,25,230,0.55)] ring-1 ring-white/10"
     >
       <div className="relative overflow-hidden rounded-[36px] bg-[radial-gradient(120%_45%_at_50%_0%,rgba(127,25,230,0.18),transparent_70%),#0a0a0a]">
         <div className="flex items-center justify-between px-7 pt-4 text-[13px] font-semibold text-white">
@@ -171,24 +223,38 @@ export function ChatPreview({ copy }: { copy: LandingCopy }) {
 
         <div className="space-y-5 px-5 pb-5 pt-8">
           <p
-            className="gai-enter ml-auto w-fit max-w-[82%] rounded-[22px] rounded-br-md bg-[#2a2230] px-4 py-3 text-[15px] leading-[1.4] text-white"
-            style={enterStyle(420)}
+            className="gai-seq ml-auto w-fit max-w-[82%] rounded-[22px] rounded-br-md bg-[#2a2230] px-4 py-3 text-[15px] leading-[1.4] text-white"
+            style={enterStyle(380)}
           >
             {demo.user}
           </p>
 
-          <div className="gai-enter space-y-3" style={enterStyle(760)}>
-            <span className="flex items-center gap-2 text-[13px] font-semibold text-(--g-text-2)">
+          <div className="space-y-3">
+            <span className="gai-seq flex items-center gap-2 text-[13px] font-semibold text-(--g-text-2)" style={enterStyle(900)}>
               <span className="grid h-6 w-6 place-items-center rounded-full bg-white/[0.07]">
                 <Sparkles className="h-3.5 w-3.5 text-[#f3a6d8]" aria-hidden="true" />
               </span>
               Gossip AI
             </span>
-            <p className="text-[15px] leading-[1.5] text-white/92">{demo.read}</p>
-            <p className="rounded-2xl bg-white/[0.045] px-4 py-3 text-[15px] leading-[1.45] text-white ring-1 ring-(--g-hairline) ring-inset">
-              “{demo.draft}”
-            </p>
-            <p className="text-[15px] leading-[1.5] text-white/92">{demo.after}</p>
+            <div className="relative">
+              <span aria-hidden="true" className="gai-typing absolute left-0 top-0" style={enterStyle(980)}>
+                <span />
+                <span />
+                <span />
+              </span>
+              <p className="gai-seq text-[15px] leading-[1.5] text-white/92" style={enterStyle(2150)}>
+                {demo.read}
+              </p>
+              <p
+                className="gai-seq mt-3 rounded-2xl bg-white/[0.045] px-4 py-3 text-[15px] leading-[1.45] text-white ring-1 ring-(--g-hairline) ring-inset"
+                style={enterStyle(2450)}
+              >
+                “{demo.draft}”
+              </p>
+              <p className="gai-seq mt-3 text-[15px] leading-[1.5] text-white/92" style={enterStyle(2750)}>
+                {demo.after}
+              </p>
+            </div>
           </div>
         </div>
 

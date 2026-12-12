@@ -45,7 +45,7 @@ export function LandingNavbar({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ease-(--g-ease)",
+        "gai-enter-nav sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ease-(--g-ease)",
         isScrolled
           ? "bg-[rgba(10,10,10,0.72)] shadow-[inset_0_-1px_0_var(--g-hairline)] backdrop-blur-xl backdrop-saturate-150"
           : "bg-transparent",

@@ -5,7 +5,7 @@ export function LandingHowItWorksSection({ copy }: { copy: LandingCopy }) {
   return (
     <section id="how-it-works" className="scroll-mt-20 border-t border-(--g-hairline)">
       <div className="mx-auto w-full max-w-[1120px] px-5 py-24 sm:px-8 sm:py-32">
-        <Reveal>
+        <Reveal motion="title">
           <SectionTitle className="max-w-[16ch]">{copy.howHeading}</SectionTitle>
         </Reveal>
 
@@ -13,6 +13,7 @@ export function LandingHowItWorksSection({ copy }: { copy: LandingCopy }) {
           {copy.howSteps.map(({ title, desc }, index) => (
             <Reveal
               as="li"
+              motion="card"
               key={title}
               delay={index * 80}
               className="flex flex-col rounded-[28px] bg-(--g-fill) p-8 ring-1 ring-(--g-hairline) ring-inset"

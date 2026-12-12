@@ -7,7 +7,7 @@ export function LandingValueSection({ copy }: { copy: LandingCopy }) {
   return (
     <section className="border-t border-(--g-hairline)">
       <div className="mx-auto w-full max-w-[1120px] px-5 py-24 sm:px-8 sm:py-32">
-        <Reveal className="mx-auto max-w-[760px] text-center">
+        <Reveal motion="title" className="mx-auto max-w-[760px] text-center">
           <SectionTitle className="text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.06]">{copy.valueHeading}</SectionTitle>
           <p className="mx-auto mt-6 max-w-[46ch] text-[18px] leading-[1.55] text-(--g-text-2)">{copy.valueDescription}</p>
         </Reveal>

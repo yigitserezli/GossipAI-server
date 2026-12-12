@@ -23,6 +23,7 @@ function PlanColumn({
 }) {
   return (
     <Reveal
+      motion="card"
       delay={delay}
       className={cn(
         "relative flex flex-col overflow-hidden rounded-[32px] p-8 sm:p-10",
@@ -71,7 +72,7 @@ export function LandingPricingSection({
   return (
     <section id="plans" className="scroll-mt-20 border-t border-(--g-hairline)">
       <div className="mx-auto w-full max-w-[1120px] px-5 py-24 sm:px-8 sm:py-32">
-        <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <Reveal motion="title" className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionTitle className="max-w-[15ch]">{copy.plansHeading}</SectionTitle>
           <p className="max-w-[40ch] text-[16px] leading-[1.6] text-(--g-text-2)">{copy.plansSubheading}</p>
         </Reveal>

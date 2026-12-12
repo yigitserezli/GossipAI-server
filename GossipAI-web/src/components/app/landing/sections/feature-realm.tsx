@@ -13,7 +13,7 @@ const ICONS: ReactNode[] = [
 export function LandingFeatureRealmSection({ copy }: { copy: LandingCopy }) {
   return (
     <section className="mx-auto w-full max-w-[1120px] px-5 py-24 sm:px-8 sm:py-32">
-      <Reveal>
+      <Reveal motion="title">
         <SectionTitle className="max-w-[18ch]">{copy.featureHeading}</SectionTitle>
       </Reveal>
       <ul className="mt-14 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">

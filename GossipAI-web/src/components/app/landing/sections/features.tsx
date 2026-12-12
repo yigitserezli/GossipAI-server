@@ -19,7 +19,7 @@ export function LandingFeaturesSection({ copy }: { copy: LandingCopy }) {
   return (
     <section id="features" className="scroll-mt-20 border-t border-(--g-hairline)">
       <div className="mx-auto grid w-full max-w-[1120px] gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-        <Reveal className="lg:sticky lg:top-28 lg:self-start">
+        <Reveal motion="title" className="lg:sticky lg:top-28 lg:self-start">
           <SectionTitle className="max-w-[14ch]">
             {copy.featuresRealmHeadingLine1} {copy.featuresRealmHeadingLine2}{" "}
             <span className="text-(--g-accent)">{copy.featuresRealmHeadingLine3}</span>
@@ -31,6 +31,7 @@ export function LandingFeaturesSection({ copy }: { copy: LandingCopy }) {
           {realms.map((realm, index) => (
             <Reveal
               as="article"
+              motion="card"
               key={realm.title}
               delay={index * 80}
               className="rounded-[28px] bg-(--g-fill) p-8 ring-1 ring-(--g-hairline) ring-inset sm:p-10"

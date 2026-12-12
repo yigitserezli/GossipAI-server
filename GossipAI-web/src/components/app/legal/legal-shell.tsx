@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothScroll } from "@/components/app/landing/smooth-scroll";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
@@ -44,6 +45,7 @@ export function LegalShell({
 
   return (
     <div lang={language} className="gai-site flex flex-col">
+      <SmoothScroll />
       <LandingBackground />
 
       <header className="sticky top-0 z-40 bg-[rgba(10,10,10,0.72)] shadow-[inset_0_-1px_0_var(--g-hairline)] backdrop-blur-xl backdrop-saturate-150">

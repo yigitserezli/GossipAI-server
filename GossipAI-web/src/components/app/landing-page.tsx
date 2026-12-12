@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { TRANSLATIONS, type LandingLanguage } from "@/components/app/landing/content";
-import { readStoredLandingLanguage, storeLandingLanguage } from "@/components/app/landing/language-storage";
+import { IntroLoader } from "@/components/app/landing/intro-loader";
+import { SmoothScroll } from "@/components/app/landing/smooth-scroll";
+import {
+    getServerLandingLanguage,
+    readStoredLandingLanguage,
+    storeLandingLanguage,
+    subscribeToLandingLanguage,
+} from "@/components/app/landing/language-storage";
 import {
     LandingBackground,
     LandingCtaSection,
@@ -30,12 +37,14 @@ const publicPlanSchema = z.object({
 const publicPlansSchema = z.array(publicPlanSchema);
 
 export function LandingPage({ slogans }: { slogans?: Record<string, SloganEntry> }) {
-    const [language, setLanguage] = useState<LandingLanguage>(readStoredLandingLanguage);
-
-    useEffect(() => {
-        if (typeof window === "undefined") return;
-        storeLandingLanguage(language);
-    }, [language]);
+    // Server-rendered in the default language, then switched to the visitor's
+    // stored choice once hydrated, so the page is real HTML for search engines.
+    const language: LandingLanguage = useSyncExternalStore(
+        subscribeToLandingLanguage,
+        readStoredLandingLanguage,
+        getServerLandingLanguage,
+    );
+    const setLanguage = storeLandingLanguage;
 
     const copy = TRANSLATIONS[language] ?? TRANSLATIONS.en;
     const sloganEntry = useMemo(() => {
@@ -74,6 +83,8 @@ export function LandingPage({ slogans }: { slogans?: Record<string, SloganEntry>
 
     return (
         <div lang={language} className="gai-site flex flex-col">
+            <IntroLoader />
+            <SmoothScroll />
             <LandingBackground />
             <LandingNavbar copy={copy} language={language} onLanguageChange={setLanguage} />
             <main className="flex-1">
