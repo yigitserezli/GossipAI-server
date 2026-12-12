@@ -2,7 +2,7 @@
 
 Hedef agent: `agent_e891e3ab966f436cbdc7111bfbc1a6e4972b817fa40c4c49bc`.
 
-Bu belge mevcut [ilk değerlendirme sözleşmesini](PERSONA_INITIAL_INSIGHT_CONTRACT.md) genişletir. Backend ve mobile bu sözleşmeye göre hazırlanmıştır. **Agent’ın kayıtlı talimatları henüz bu çalışma kapsamında değiştirilmedi.** Önce aşağıdaki görev ayrımını agent’a ekleyin; eski “her durumda yalnız altı alan döndür” kuralını görev bazlı hale getirin.
+Bu belge mevcut [ilk değerlendirme sözleşmesini](PERSONA_INITIAL_INSIGHT_CONTRACT.md) genişletir. Backend ve mobile bu sözleşmeye göre hazırlanmıştır. Bu görev ayrımı 2026-12-12'de agent'ın kayıtlı talimatlarına v5 olarak eklendi. Güncel ve tam talimat metni: [PERSONA_AGENT_INSTRUCTIONS.md](PERSONA_AGENT_INSTRUCTIONS.md).
 
 ## Agent'a aktarılacak talimat
 
