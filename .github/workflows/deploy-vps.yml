@@ -94,12 +94,7 @@ jobs:
 
             # Before anything changes, prove the production key can use the
             # configured chat model. If not, stop here: the old release keeps running.
-            docker compose run --rm --no-deps --entrypoint node backend -e '
-              const model = process.env.OPENAI_AGENT_MODEL;
-              fetch("https://api.openai.com/v1/models/" + encodeURIComponent(model), { headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY } })
-                .then((response) => { console.log("Chat agent model reachable:", response.ok, response.status); process.exit(response.ok ? 0 : 1); })
-                .catch((error) => { console.error("Chat agent model check failed:", error.message); process.exit(1); });
-            '
+            docker compose run --rm --no-deps --entrypoint node backend -e 'fetch("https://api.openai.com/v1/models/" + encodeURIComponent(process.env.OPENAI_AGENT_MODEL), { headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY } }).then((r) => { console.log("Chat agent model reachable:", r.ok, r.status); process.exit(r.ok ? 0 : 1); }, (e) => { console.error("Chat agent model check failed:", e.message); process.exit(1); })'
 
             docker compose up -d postgres
 
