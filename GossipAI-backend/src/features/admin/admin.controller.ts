@@ -61,3 +61,20 @@ export const updateSupportTicketStatus: RequestHandler = async (req, res) => {
   const ticket = await adminService.updateSupportTicketStatus(req.user, ticketId, status);
   res.status(200).json({ data: ticket });
 };
+
+export const listTrainingUsers: RequestHandler = async (req, res) => {
+  if (!req.user) {
+    throw new AppError("Authentication required.", 401, undefined, "AUTH_REQUIRED");
+  }
+
+  res.status(200).json({ data: await adminService.listTrainingUsers(req.user) });
+};
+
+export const getTrainingConversations: RequestHandler = async (req, res) => {
+  if (!req.user) {
+    throw new AppError("Authentication required.", 401, undefined, "AUTH_REQUIRED");
+  }
+
+  const userId = z.string().trim().min(1).max(64).parse(req.params.id);
+  res.status(200).json({ data: await adminService.getTrainingConversations(req.user, userId) });
+};

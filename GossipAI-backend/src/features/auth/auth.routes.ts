@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { authenticate } from "../../shared/middlewares/authenticate";
 import { validateBody } from "../../shared/middlewares/validate-body";
-import { appleSignIn, completeGoogleRegistration, deleteAccount, getAiConsent, googleCallback, googleExchange, googleStart, linkGoogleAccount, login, logout, me, refresh, register, forgotPassword, resetPassword, updateAiConsent, updateLanguage, verifyAdminPasscode } from "./auth.controller";
-import { adminVerifyPasscodeSchema, aiConsentSchema, appleSignInSchema, completeGoogleRegistrationSchema, deleteAccountSchema, googleExchangeSchema, loginSchema, refreshSchema, logoutSchema, registerSchema, forgotPasswordSchema, resetPasswordSchema, updateLanguageSchema } from "./auth.schema";
+import { appleSignIn, completeGoogleRegistration, deleteAccount, getAiConsent, googleCallback, googleExchange, googleStart, linkGoogleAccount, login, logout, me, refresh, register, forgotPassword, resetPassword, updateAiConsent, updateLanguage, updateModelTrainingConsent, verifyAdminPasscode } from "./auth.controller";
+import { adminVerifyPasscodeSchema, aiConsentSchema, appleSignInSchema, completeGoogleRegistrationSchema, deleteAccountSchema, googleExchangeSchema, loginSchema, modelTrainingConsentSchema, refreshSchema, logoutSchema, registerSchema, forgotPasswordSchema, resetPasswordSchema, updateLanguageSchema } from "./auth.schema";
 
 const authRouter = Router();
 
@@ -21,6 +21,7 @@ authRouter.get("/me", authenticate, me);
 authRouter.patch("/language", authenticate, validateBody(updateLanguageSchema), updateLanguage);
 authRouter.get("/ai-consent", authenticate, getAiConsent);
 authRouter.put("/ai-consent", authenticate, validateBody(aiConsentSchema), updateAiConsent);
+authRouter.put("/ai-consent/training", authenticate, validateBody(modelTrainingConsentSchema), updateModelTrainingConsent);
 authRouter.post("/admin/verify-passcode", validateBody(adminVerifyPasscodeSchema), verifyAdminPasscode);
 authRouter.post("/forgot-password", validateBody(forgotPasswordSchema), forgotPassword);
 authRouter.post("/reset-password", validateBody(resetPasswordSchema), resetPassword);

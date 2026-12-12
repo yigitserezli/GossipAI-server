@@ -102,6 +102,7 @@ model User {
   notificationDeliveries NotificationDelivery[]
   supportTickets  SupportTicket[]
   aiConsentEvents AiConsentEvent[]
+  modelTrainingConsentEvents ModelTrainingConsentEvent[]
   oauthAccounts   OAuthAccount[]
   oauthLoginGrants OAuthLoginGrant[]
   personas        Persona[]
@@ -148,6 +149,21 @@ model AiConsentEvent {
 
   @@index([userId, createdAt])
   @@map("ai_consent_events")
+}
+
+/// Optional, separate permission to use the user's own in-app conversations to
+/// improve GossipAI's models, including review by the GossipAI team. Imported
+/// WhatsApp chats are never covered. The latest event per user is the current state.
+model ModelTrainingConsentEvent {
+  id            String   @id @default(cuid())
+  userId        String
+  granted       Boolean
+  policyVersion String
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("model_training_consent_events")
 }
 
 /// A short-lived retry queue for deleting data held by an external processor.

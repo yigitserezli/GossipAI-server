@@ -3,6 +3,7 @@ import { AppError } from "../../shared/errors/app-error";
 import { extractSessionContext } from "./session-context";
 import { authService } from "./auth.service";
 import { aiConsentService } from "./ai-consent.service";
+import { modelTrainingConsentService } from "./model-training-consent.service";
 import { googleOAuthService } from "./google-oauth.service";
 
 export const appleSignIn: RequestHandler = async (req, res) => {
@@ -100,7 +101,20 @@ export const getAiConsent: RequestHandler = async (req, res) => {
     throw new AppError("Authentication required.", 401, undefined, "AUTH_REQUIRED");
   }
 
-  res.status(200).json({ data: await aiConsentService.getState(req.user.id) });
+  const [state, training] = await Promise.all([
+    aiConsentService.getState(req.user.id),
+    modelTrainingConsentService.getState(req.user.id),
+  ]);
+  res.status(200).json({ data: { ...state, training } });
+};
+
+export const updateModelTrainingConsent: RequestHandler = async (req, res) => {
+  if (!req.user) {
+    throw new AppError("Authentication required.", 401, undefined, "AUTH_REQUIRED");
+  }
+
+  const training = await modelTrainingConsentService.record(req.user.id, req.body.allow, req.body.policyVersion);
+  res.status(200).json({ data: training });
 };
 
 export const updateAiConsent: RequestHandler = async (req, res) => {

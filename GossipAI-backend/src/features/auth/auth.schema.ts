@@ -65,6 +65,11 @@ export const aiConsentSchema = z.object({
   policyVersion: z.string().trim().min(1).max(64)
 });
 
+export const modelTrainingConsentSchema = z.object({
+  allow: z.boolean(),
+  policyVersion: z.string().trim().min(1).max(64)
+});
+
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().email()
 });

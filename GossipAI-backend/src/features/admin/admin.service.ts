@@ -1,5 +1,7 @@
 import { prisma } from "../../lib/prisma";
 import { assertAdminAccess } from "../../shared/auth/admin-access";
+import { AppError } from "../../shared/errors/app-error";
+import { modelTrainingConsentService } from "../auth/model-training-consent.service";
 import type { AuthContextUser } from "../../shared/types/auth";
 
 type SupportTicketStatus = "open" | "in_progress" | "resolved";
@@ -127,5 +129,96 @@ export const adminService = {
     });
 
     return user;
+  },
+
+  /**
+   * Users who currently allow their in-app conversations to be reviewed and used
+   * for model training. Counts only cover messages written since that permission.
+   */
+  async listTrainingUsers(adminUser: AuthContextUser) {
+    assertAdminAccess(adminUser);
+
+    const grants = await modelTrainingConsentService.listActive();
+    if (grants.length === 0) return [];
+
+    const users = await prisma.user.findMany({
+      where: { id: { in: grants.map((grant) => grant.userId) } },
+      select: { id: true, name: true, email: true, plan: true, preferredLanguage: true },
+    });
+    const usersById = new Map(users.map((u) => [u.id, u]));
+
+    const rows = await Promise.all(
+      grants.map(async ({ userId, grantedAt }) => {
+        const user = usersById.get(userId);
+        if (!user) return null;
+        const [conversationCount, messageCount] = await Promise.all([
+          prisma.conversation.count({ where: { userId, messages: { some: { createdAt: { gte: grantedAt } } } } }),
+          prisma.message.count({ where: { conversation: { userId }, createdAt: { gte: grantedAt } } }),
+        ]);
+        return { ...user, grantedAt, conversationCount, messageCount };
+      })
+    );
+
+    return rows
+      .filter((row): row is NonNullable<typeof row> => row !== null)
+      .sort((a, b) => b.grantedAt.getTime() - a.grantedAt.getTime());
+  },
+
+  /**
+   * One consenting user's in-app conversations, limited to messages written while
+   * the permission was on. Withdrawn permission hides everything immediately.
+   * Imported WhatsApp chats live elsewhere and are never returned.
+   */
+  async getTrainingConversations(adminUser: AuthContextUser, userId: string) {
+    assertAdminAccess(adminUser);
+
+    const grantedAt = await modelTrainingConsentService.activeSince(userId);
+    if (!grantedAt) {
+      throw new AppError(
+        "This user has not allowed their conversations to be reviewed.",
+        403,
+        undefined,
+        "TRAINING_CONSENT_REQUIRED",
+        true
+      );
+    }
+
+    console.info(`[admin] ${adminUser.email} opened training conversations of user ${userId}`);
+
+    const since = { createdAt: { gte: grantedAt } };
+    const conversations = await prisma.conversation.findMany({
+      where: { userId, messages: { some: since } },
+      select: {
+        id: true,
+        title: true,
+        mode: true,
+        relation: true,
+        createdAt: true,
+        updatedAt: true,
+        messages: {
+          where: since,
+          select: { id: true, role: true, content: true, contentRedacted: true, imageFileId: true, createdAt: true },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          take: 500,
+        },
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 100,
+    });
+
+    return {
+      userId,
+      grantedAt,
+      conversations: conversations.map(({ messages, ...conversation }) => ({
+        ...conversation,
+        messages: messages.map((message) => ({
+          id: message.id,
+          role: message.role,
+          content: message.contentRedacted ?? message.content ?? "",
+          hasImage: Boolean(message.imageFileId),
+          createdAt: message.createdAt,
+        })),
+      })),
+    };
   },
 };
