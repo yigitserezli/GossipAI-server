@@ -16,7 +16,6 @@ import {
     LandingValueSection,
 } from "@/components/app/landing/sections";
 import type { SloganEntry } from "@/components/app/landing/types";
-import { useDesignTokens } from "@/hooks/use-design-tokens";
 import { useApiQuery } from "@/lib/query/hooks";
 
 const publicPlanSchema = z.object({
@@ -32,14 +31,12 @@ const publicPlansSchema = z.array(publicPlanSchema);
 const LANDING_LANGUAGE_STORAGE_KEY = "gossipai-landing-language";
 
 export function LandingPage({ slogans }: { slogans?: Record<string, SloganEntry> }) {
-    const [isAuroraReady, setIsAuroraReady] = useState(false);
     const [language, setLanguage] = useState<LandingLanguage>(() => {
         if (typeof window === "undefined") return "en";
         const stored = window.localStorage.getItem(LANDING_LANGUAGE_STORAGE_KEY);
         if (!stored) return "en";
         return (LANDING_LANGUAGES as readonly string[]).includes(stored) ? (stored as LandingLanguage) : "en";
     });
-    const { cssVars } = useDesignTokens();
 
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -82,27 +79,19 @@ export function LandingPage({ slogans }: { slogans?: Record<string, SloganEntry>
         }).format(value);
 
     return (
-        <div lang={language} style={{...cssVars, backgroundColor: '#02010a'}} className="stitch-shell relative isolate min-h-screen flex flex-col overflow-x-clip overflow-y-clip text-(--dt-on-bg)">
-            <LandingBackground onReady={() => setIsAuroraReady(true)} />
-            {isAuroraReady ? (
-                <>
-                    <LandingNavbar copy={copy} language={language} onLanguageChange={setLanguage} />
-                    <main className="flex-1">
-                        <div className="relative z-10 flex min-h-[calc(100vh-6.5rem)] flex-1 flex-col">
-                            <LandingHero copy={copy} sloganEntry={sloganEntry} />
-                        </div>
-                        <LandingFeatureRealmSection copy={copy} />
-                        <LandingFeaturesSection copy={copy} />
-                        <LandingValueSection copy={copy} />
-                        <LandingHowItWorksSection copy={copy} />
-                        <LandingPricingSection copy={copy} basicPlan={basicPlan} premiumPlan={premiumPlan} formatUSD={formatUSD} />
-                        <LandingCtaSection copy={copy} />
-                    </main>
-                    <LandingFooter copy={copy} />
-                </>
-            ) : (
-                <div aria-hidden="true" className="relative z-2 min-h-screen" />
-            )}
+        <div lang={language} className="gai-site flex flex-col">
+            <LandingBackground />
+            <LandingNavbar copy={copy} language={language} onLanguageChange={setLanguage} />
+            <main className="flex-1">
+                <LandingHero copy={copy} sloganEntry={sloganEntry} />
+                <LandingFeatureRealmSection copy={copy} />
+                <LandingFeaturesSection copy={copy} />
+                <LandingHowItWorksSection copy={copy} />
+                <LandingValueSection copy={copy} />
+                <LandingPricingSection copy={copy} basicPlan={basicPlan} premiumPlan={premiumPlan} formatUSD={formatUSD} />
+                <LandingCtaSection copy={copy} />
+            </main>
+            <LandingFooter copy={copy} />
         </div>
     );
 }

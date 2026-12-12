@@ -19,7 +19,7 @@ export function PrivacyPageClient() {
       <select
         value={lang}
         onChange={(event) => setLang(event.target.value as SupportedLang)}
-        className="h-8 w-20 rounded-md border border-(--dt-outline-variant) bg-(--dt-surface-low) px-2 text-xs font-medium text-(--dt-on-surface) sm:hidden"
+        className="h-8 w-20 rounded-full bg-white/[0.06] px-3 text-[13px] text-white ring-1 ring-(--g-hairline) ring-inset sm:hidden [&>option]:bg-[#16101f]"
         aria-label="Privacy policy language"
       >
         {(Object.keys(LANGUAGE_LABELS) as SupportedLang[]).map((l) => (
@@ -34,10 +34,10 @@ export function PrivacyPageClient() {
             key={l}
             onClick={() => setLang(l)}
             className={cn(
-              "rounded-md px-2 py-1 text-xs font-medium uppercase transition-colors",
+              "rounded-full px-2.5 py-1 text-[12px] font-semibold uppercase transition-colors",
               l === lang
-                ? "bg-(--dt-primary) text-(--dt-on-primary)"
-                : "text-(--dt-on-surface-variant) hover:text-(--dt-primary)",
+                ? "bg-white/10 text-white"
+                : "text-(--g-text-2) hover:text-white",
             )}
           >
             {LANGUAGE_LABELS[l]}

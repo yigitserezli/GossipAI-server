@@ -157,115 +157,122 @@
 
 html,
 body {
-  background-color: #02010a;
+  background-color: #0a0a0a;
 }
 
 body {
   font-family: var(--font-app-sans);
 }
 
-.editorial-shell {
-  background:
-    radial-gradient(circle at 15% 10%, rgba(0, 112, 243, 0.18), transparent 32%),
-    radial-gradient(circle at 85% 20%, rgba(0, 194, 168, 0.18), transparent 30%),
-    linear-gradient(165deg, #f8f5ee 0%, #f0f5ff 48%, #eefcf9 100%);
+/* ── Public site (gossip-ai.site) ─────────────────────────────────────────
+   The mobile app's design language: a #0A0A0A ground lit by one brand glow
+   from the top, the system font, hairlines and very quiet fills, one filled
+   brand pill per view, short fade-in-down entrances. */
+.gai-site {
+  --g-bg: #0a0a0a;
+  --g-text: #ffffff;
+  --g-text-2: #a99dbb;
+  --g-text-3: #8a7c9c;
+  --g-brand: #7f19e6;
+  --g-brand-hover: #8d2ef0;
+  --g-accent: #c792ff;
+  --g-hairline: rgba(255, 255, 255, 0.08);
+  --g-hairline-strong: rgba(255, 255, 255, 0.14);
+  --g-fill: rgba(255, 255, 255, 0.03);
+  --g-fill-2: rgba(255, 255, 255, 0.06);
+  --g-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background-color: var(--g-bg);
+  color: var(--g-text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--g-accent);
+  overflow-x: clip;
+
+  /* Aliases so the legal and support pages' older token names read the new palette. */
+  --dt-bg: var(--g-bg);
+  --dt-on-bg: var(--g-text);
+  --dt-surface: #141118;
+  --dt-surface-low: rgba(255, 255, 255, 0.04);
+  --dt-surface-high: rgba(255, 255, 255, 0.08);
+  --dt-on-surface: var(--g-text);
+  --dt-on-surface-variant: var(--g-text-2);
+  --dt-outline: rgba(255, 255, 255, 0.18);
+  --dt-outline-variant: rgba(255, 255, 255, 0.12);
+  --dt-primary: var(--g-accent);
+  --dt-on-primary: #0a0a0a;
+  --dt-primary-container: var(--g-accent);
 }
 
-.stitch-shell {
-  background-color: var(--dt-bg);
-  background-image:
-    radial-gradient(circle at 8% -12%, color-mix(in srgb, var(--dt-primary-container) 25%, transparent), transparent 38%),
-    radial-gradient(circle at 92% 28%, color-mix(in srgb, var(--dt-primary-container) 18%, transparent), transparent 34%);
-  color: var(--dt-on-bg);
+.gai-site ::selection {
+  background: color-mix(in srgb, var(--g-brand) 60%, transparent);
+  color: #ffffff;
 }
 
-.stitch-glass {
-  background: color-mix(in srgb, var(--dt-surface) 78%, transparent);
-  border: 1px solid color-mix(in srgb, var(--dt-primary-container) 26%, transparent);
-  backdrop-filter: blur(12px);
+.gai-site :focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
-.editorial-watermark-hero {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  z-index: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-family: var(--font-heading-editorial), "Impact", "Arial Black", sans-serif;
-  font-size: clamp(8.2rem, 23vw, 16.5rem);
-  letter-spacing: 0.08em;
-  line-height: 0.9;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--dt-primary-container, #c792ff) 48%, transparent);
-  opacity: 0.44;
-  text-shadow: 0 0 32px color-mix(in srgb, var(--dt-primary-container, #c792ff) 34%, transparent);
-  user-select: none;
+.gai-site a {
+  text-underline-offset: 3px;
+}
+
+.gai-site .gai-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one light source: a brand glow falling from the top of the page. */
+.gai-glow {
   pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: 920px;
+  background: radial-gradient(70% 60% at 50% 0%, rgba(127, 25, 230, 0.34) 0%, rgba(127, 25, 230, 0.1) 45%, transparent 75%);
 }
 
-@media (min-width: 1024px) {
-  .editorial-watermark-hero {
-    left: 0;
-    transform: none;
-  }
+/* Fade-in-down, as the app's FadeInDown: visible by default, animated only
+   when JS marks an element below the fold, or on first paint for the hero. */
+.gai-enter {
+  animation: gai-fade-in-down 520ms var(--g-ease) both;
+  animation-delay: var(--gai-delay, 0ms);
 }
 
-.editorial-heading {
-  font-family: var(--font-heading-editorial), "Impact", "Arial Black", sans-serif;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.editorial-kicker {
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.reveal-up {
+[data-gai-reveal="pending"] {
   opacity: 0;
-  transform: translateY(24px);
-  animation: reveal-up 0.8s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+  transform: translateY(-10px);
 }
 
-.float-slow {
-  animation: float-slow 8s ease-in-out infinite;
+[data-gai-reveal="in"] {
+  animation: gai-fade-in-down 520ms var(--g-ease) both;
+  animation-delay: var(--gai-delay, 0ms);
 }
 
-.tilt-card {
-  transition: transform 340ms ease, box-shadow 340ms ease;
-}
-
-.tilt-card:hover {
-  transform: translateY(-6px) rotate(-0.65deg);
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
-}
-
-@keyframes reveal-up {
+@keyframes gai-fade-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
   to {
     opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
+    transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-up,
-  .float-slow,
-  .tilt-card {
-    animation: none;
-    transform: none;
-    transition: none;
-    opacity: 1;
+  .gai-enter,
+  [data-gai-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useDesignTokens } from "@/hooks/use-design-tokens";
+import { ArrowLeft } from "lucide-react";
+import { LandingBackground } from "@/components/app/landing/sections";
+import { cn } from "@/lib/utils";
 
 type LegalShellProps = {
   title: string;
@@ -33,60 +35,73 @@ export function LegalShell({
   footerRefund = "Refund Policy",
   language,
 }: LegalShellProps) {
-  const { cssVars } = useDesignTokens();
+  const footerLinks = [
+    { href: "/privacy", key: "privacy", label: footerPrivacy },
+    { href: "/terms", key: "terms", label: footerTerms },
+    { href: "/cookies", key: "cookies", label: footerCookies },
+    { href: "/refund", key: "refund", label: footerRefund },
+  ] as const;
 
   return (
-    <div lang={language} style={cssVars} className="stitch-shell min-h-screen text-(--dt-on-bg)">
-      <div className="pointer-events-none absolute left-[-120px] top-[-120px] h-80 w-80 rounded-full bg-(--dt-primary-container)/20 blur-3xl" />
-      <div className="pointer-events-none absolute right-[-120px] top-[30%] h-80 w-80 rounded-full bg-(--dt-secondary)/16 blur-3xl" />
+    <div lang={language} className="gai-site flex flex-col">
+      <LandingBackground />
 
-      <nav className="stitch-glass sticky top-0 z-50 mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-5xl items-center justify-between rounded-2xl px-6 py-4">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Image
-            src="/AppIcons/Assets.xcassets/AppIcon.appiconset/60.png"
-            alt="GossipAI logo"
-            width={32}
-            height={32}
-            className="h-8 w-8 rounded-lg object-cover"
-            priority
-          />
-          <span className="text-sm font-semibold text-(--dt-on-surface)">GossipAI</span>
-        </Link>
-        <div className="flex items-center gap-2 sm:gap-3">
-          {navExtra}
-          <Link href="/" className="hidden text-sm text-(--dt-on-surface-variant) hover:text-(--dt-primary) sm:block">
-            {backToHome}
+      <header className="sticky top-0 z-40 bg-[rgba(10,10,10,0.72)] shadow-[inset_0_-1px_0_var(--g-hairline)] backdrop-blur-xl backdrop-saturate-150">
+        <nav className="mx-auto flex h-16 w-full max-w-[760px] items-center justify-between gap-4 px-5 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5 rounded-lg">
+            <Image
+              src="/AppIcons/Assets.xcassets/AppIcon.appiconset/60.png"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-[8px]"
+              priority
+            />
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">GossipAI</span>
           </Link>
-        </div>
-      </nav>
+          <div className="flex items-center gap-3">
+            {navExtra}
+            <Link
+              href="/"
+              className="hidden items-center gap-1.5 text-[14px] text-(--g-text-2) transition-colors hover:text-white sm:inline-flex"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {backToHome}
+            </Link>
+          </div>
+        </nav>
+      </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-5xl px-6 pb-16 pt-10">
-        <header className="mb-10">
-          <h1 className="editorial-heading text-[length:var(--dt-h2-size)] leading-[var(--dt-h2-line)] text-(--dt-on-surface) sm:text-6xl">
+      <main className="mx-auto w-full max-w-[760px] flex-1 px-5 pb-24 pt-16 sm:px-8 sm:pt-20">
+        <header className="gai-enter mb-14">
+          <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-balance text-white">
             {title}
           </h1>
-          <p className="mt-2 text-sm text-(--dt-on-surface-variant)">{subtitle}</p>
+          <p className="mt-4 text-[13px] text-(--g-text-2)">{subtitle}</p>
         </header>
 
-        <div className="space-y-5">{children}</div>
+        <div className="space-y-12">{children}</div>
       </main>
 
-      <footer className="border-t border-(--dt-outline-variant)/60 py-8">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-6">
-          <p className="text-xs text-(--dt-on-surface-variant)">© {new Date().getFullYear()} GossipAI. {footerRights}</p>
-          <div className="flex flex-wrap gap-5 text-xs text-(--dt-on-surface-variant)">
-            <Link href="/privacy" className={active === "privacy" ? "text-(--dt-primary)" : "hover:text-(--dt-primary)"}>
-              {footerPrivacy}
-            </Link>
-            <Link href="/terms" className={active === "terms" ? "text-(--dt-primary)" : "hover:text-(--dt-primary)"}>
-              {footerTerms}
-            </Link>
-            <Link href="/cookies" className={active === "cookies" ? "text-(--dt-primary)" : "hover:text-(--dt-primary)"}>
-              {footerCookies}
-            </Link>
-            <Link href="/refund" className={active === "refund" ? "text-(--dt-primary)" : "hover:text-(--dt-primary)"}>
-              {footerRefund}
-            </Link>
+      <footer className="border-t border-(--g-hairline)">
+        <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p className="text-[13px] text-(--g-text-3)">
+            © {new Date().getFullYear()} GossipAI. {footerRights}
+          </p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
+            {footerLinks.map((link) => (
+              <Link
+                key={link.key}
+                href={link.href}
+                aria-current={active === link.key ? "page" : undefined}
+                className={cn(
+                  "transition-colors",
+                  active === link.key ? "text-white" : "text-(--g-text-2) hover:text-white",
+                )}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
       </footer>
@@ -96,9 +111,11 @@ export function LegalShell({
 
 export function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="stitch-glass rounded-2xl p-5">
-      <h2 className="mb-3 text-xl font-semibold text-(--dt-primary)">{title}</h2>
-      <div className="space-y-3 text-sm leading-relaxed text-(--dt-on-surface-variant)">{children}</div>
+    <section className="border-t border-(--g-hairline) pt-8">
+      <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-white">{title}</h2>
+      <div className="mt-4 space-y-4 text-[16px] leading-[1.7] text-(--g-text-2) [&_strong]:font-semibold [&_strong]:text-white [&_ul]:space-y-2">
+        {children}
+      </div>
     </section>
   );
 }

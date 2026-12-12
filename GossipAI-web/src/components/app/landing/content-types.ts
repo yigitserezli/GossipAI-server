@@ -88,4 +88,14 @@ export type LandingCopy = {
   footerCookies: string;
   footerRefund: string;
   footerRights: string;
+  /** The illustrative exchange in the hero's chat preview. */
+  demo: {
+    caption: string;
+    name: string;
+    user: string;
+    read: string;
+    draft: string;
+    after: string;
+    composer: string;
+  };
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, LifeBuoy, Mail, MessageSquareText, Send } from "lucide-react";
+import { CheckCircle2, Mail, MessageSquareText, Send } from "lucide-react";
 import { z } from "zod";
 import { type FormEvent, useEffect, useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -13,9 +13,8 @@ import {
   TRANSLATIONS,
   type LandingLanguage,
 } from "@/components/app/landing/content";
-import { LandingNavbar } from "@/components/app/landing/sections";
+import { LandingBackground, LandingFooter, LandingNavbar } from "@/components/app/landing/sections";
 import { SUPPORT_TRANSLATIONS } from "@/components/app/support-translations";
-import { useDesignTokens } from "@/hooks/use-design-tokens";
 import { useApiMutation } from "@/lib/query/hooks";
 import { showApiErrorToast, showApiSuccessToast } from "@/lib/toast/notify";
 import { useAuthStore } from "@/stores/auth-store";
@@ -34,7 +33,6 @@ const LANDING_LANGUAGE_STORAGE_KEY = "gossipai-landing-language";
 type SupportCategoryValue = "account" | "billing" | "bug" | "feedback" | "general";
 
 export function SupportPageClient() {
-  const { cssVars } = useDesignTokens();
   const user = useAuthStore((state) => state.user);
   const [language, setLanguage] = useState<LandingLanguage>(() => {
     if (typeof window === "undefined") return "en";
@@ -88,7 +86,8 @@ export function SupportPageClient() {
   };
 
   return (
-    <div lang={language} style={cssVars} className="stitch-shell min-h-screen text-(--dt-on-bg)">
+    <div lang={language} className="gai-site flex flex-col">
+      <LandingBackground />
       <LandingNavbar
         copy={landingCopy}
         language={language}
@@ -96,24 +95,20 @@ export function SupportPageClient() {
         sectionHrefPrefix="/"
       />
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-16 pt-6">
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
         <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
           <section className="space-y-6">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-(--dt-outline-variant)/60 bg-(--dt-surface-low)/70 px-3 py-1 text-xs font-semibold text-(--dt-primary-container)">
-                <LifeBuoy className="h-3.5 w-3.5" />
-                {copy.support}
-              </div>
-              <h1 className="editorial-heading text-[length:var(--dt-h2-size)] leading-[var(--dt-h2-line)] text-(--dt-on-surface) sm:text-6xl">
+              <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-balance text-white">
                 {copy.heroTitle}
               </h1>
-              <p className="max-w-xl text-sm leading-6 text-(--dt-on-surface-variant)">
+              <p className="max-w-[44ch] text-[17px] leading-[1.6] text-(--g-text-2)">
                 {copy.heroDescription}
               </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="stitch-glass rounded-2xl p-5">
+              <div className="rounded-[28px] bg-(--g-fill) ring-1 ring-(--g-hairline) ring-inset p-5">
                 <div className="flex items-start gap-3">
                   <Mail className="mt-0.5 h-5 w-5 text-(--dt-primary-container)" />
                   <div>
@@ -122,7 +117,7 @@ export function SupportPageClient() {
                   </div>
                 </div>
               </div>
-              <div className="stitch-glass rounded-2xl p-5">
+              <div className="rounded-[28px] bg-(--g-fill) ring-1 ring-(--g-hairline) ring-inset p-5">
                 <div className="flex items-start gap-3">
                   <MessageSquareText className="mt-0.5 h-5 w-5 text-(--dt-primary-container)" />
                   <div>
@@ -134,7 +129,7 @@ export function SupportPageClient() {
             </div>
           </section>
 
-          <section className="stitch-glass rounded-2xl p-5 sm:p-6">
+          <section className="rounded-[28px] bg-(--g-fill) ring-1 ring-(--g-hairline) ring-inset p-5 sm:p-6">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-semibold text-(--dt-on-surface)">{copy.formTitle}</h2>
@@ -227,7 +222,7 @@ export function SupportPageClient() {
               <Button
                 type="submit"
                 disabled={ticketMutation.isPending}
-                className="w-full gap-2 bg-(--dt-primary-container) text-[#0A0A0A] hover:bg-(--dt-primary)"
+                className="h-12 w-full gap-2 rounded-full bg-(--g-brand) text-[15px] font-semibold text-white hover:bg-(--g-brand-hover)"
               >
                 <Send className="h-4 w-4" />
                 {ticketMutation.isPending ? copy.sending : copy.sendTicket}
@@ -236,7 +231,7 @@ export function SupportPageClient() {
           </section>
         </div>
 
-        <section className="stitch-glass mt-8 rounded-2xl p-5 sm:p-6">
+        <section className="mt-4 rounded-[28px] bg-(--g-fill) p-6 ring-1 ring-(--g-hairline) ring-inset sm:p-8">
           <h2 className="text-lg font-semibold text-(--dt-on-surface)">{copy.faqTitle}</h2>
           <Accordion type="single" collapsible className="mt-3 grid gap-x-8 lg:grid-cols-2">
             {copy.faqs.map((item) => (
@@ -252,6 +247,7 @@ export function SupportPageClient() {
           </Accordion>
         </section>
       </main>
+      <LandingFooter copy={landingCopy} sectionHrefPrefix="/" />
     </div>
   );
 }

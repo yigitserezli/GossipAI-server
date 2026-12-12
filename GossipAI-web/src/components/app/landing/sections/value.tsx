@@ -1,85 +1,49 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { STORE_LINKS } from "@/config/store-links";
 import type { LandingCopy } from "@/components/app/landing/content";
-
-function renderEditorialHeading(text: string) {
-    const parts = text.split(/(clarity|friction)/gi);
-
-    return parts.map((part, index) => {
-        if (/^(clarity|friction)$/i.test(part)) {
-            return (
-                <span key={`${part}-${index}`} className="text-(--dt-primary-container) italic">
-                    {part}
-                </span>
-            );
-        }
-
-        return <span key={`${part}-${index}`}>{part}</span>;
-    });
-}
+import { Reveal, SectionTitle } from "@/components/app/landing/primitives";
 
 export function LandingValueSection({ copy }: { copy: LandingCopy }) {
-    return (
-        <section className="relative z-10 overflow-hidden bg-[#02010a] py-24 sm:py-32">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-[-8rem] top-[-4rem] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--dt-primary-container)_18%,transparent),transparent_70%)] blur-3xl"
+  return (
+    <section className="border-t border-(--g-hairline)">
+      <div className="mx-auto w-full max-w-[1120px] px-5 py-24 sm:px-8 sm:py-32">
+        <Reveal className="mx-auto max-w-[760px] text-center">
+          <SectionTitle className="text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.06]">{copy.valueHeading}</SectionTitle>
+          <p className="mx-auto mt-6 max-w-[46ch] text-[18px] leading-[1.55] text-(--g-text-2)">{copy.valueDescription}</p>
+        </Reveal>
+
+        <ul className="mx-auto mt-16 grid max-w-[880px] gap-x-12 gap-y-6 sm:grid-cols-2">
+          {copy.valueBullets.map((item, index) => (
+            <Reveal as="li" key={item} delay={index * 50} className="flex items-start gap-3.5">
+              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[rgba(127,25,230,0.22)] text-(--g-accent)">
+                <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              </span>
+              <span className="text-[16px] leading-[1.55] text-white/90">{item}</span>
+            </Reveal>
+          ))}
+        </ul>
+
+        <Reveal className="mx-auto mt-20 flex max-w-[880px] flex-col gap-6 border-t border-(--g-hairline) pt-10 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h3 className="text-[clamp(1.5rem,2.6vw,2rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-white">
+              {copy.missionHeading}
+            </h3>
+            <p className="mt-3 max-w-[48ch] text-[16px] leading-[1.6] text-(--g-text-2)">{copy.missionDescription}</p>
+          </div>
+          <a
+            href={STORE_LINKS.appStore}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-(--g-accent) transition-colors hover:text-white"
+          >
+            {copy.missionCta}
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden="true"
             />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 right-[-6rem] h-80 w-80 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--dt-primary)_12%,transparent),transparent_70%)] blur-[120px]"
-            />
-
-            <div className="relative mx-auto w-full max-w-7xl px-6">
-                <div className="grid gap-0 lg:grid-cols-[1.15fr_1px_0.85fr]">
-                    {/* Left – Value */}
-                    <div className="pb-16 pr-0 lg:pb-0 lg:pr-16 xl:pr-24">
-                        <p className="editorial-kicker text-[11px] font-semibold tracking-[0.14em] uppercase text-(--dt-primary-container)">
-                            {copy.valueTag}
-                        </p>
-                        <h2 className="editorial-heading mt-5 text-5xl font-extrabold leading-[1.0] tracking-tight text-(--dt-on-surface) sm:text-6xl xl:text-7xl">
-                            {renderEditorialHeading(copy.valueHeading)}
-                        </h2>
-                        <p className="mt-6 max-w-xl text-base leading-relaxed text-(--dt-on-surface-variant) sm:text-lg">
-                            {copy.valueDescription}
-                        </p>
-                        <ul className="mt-10 space-y-5">
-                            {copy.valueBullets.map((item) => (
-                                <li key={item} className="flex items-start gap-4">
-                                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-(--dt-primary-container)" />
-                                    <span className="text-base leading-relaxed text-(--dt-on-surface-variant)">{item}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Vertical divider */}
-                    <div className="hidden lg:block w-px self-stretch bg-[color-mix(in_oklab,var(--dt-outline-variant)_55%,transparent)]" />
-
-                    {/* Right – Mission */}
-                    <div className="border-t border-(--dt-outline-variant)/40 pt-16 lg:border-none lg:pb-0 lg:pl-16 lg:pt-0 xl:pl-24">
-                        <p className="editorial-kicker text-[11px] font-semibold tracking-[0.14em] uppercase text-(--dt-on-surface-variant)">
-                            {copy.missionTag}
-                        </p>
-                        <h2 className="editorial-heading mt-5 text-4xl font-extrabold leading-[1.02] tracking-tight text-(--dt-on-surface) sm:text-5xl xl:text-6xl">
-                            {renderEditorialHeading(copy.missionHeading)}
-                        </h2>
-                        <p className="mt-6 text-base leading-relaxed text-(--dt-on-surface-variant) sm:text-lg">
-                            {copy.missionDescription}
-                        </p>
-                        <a
-                            href={STORE_LINKS.appStore}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-10 inline-flex items-center gap-2.5 rounded-full bg-(--dt-primary-container) px-6 py-3 text-sm font-semibold text-[#0A0A0A] transition-colors hover:bg-(--dt-primary)"
-                        >
-                            {copy.missionCta}
-                            <ArrowRight className="h-4 w-4" />
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+          </a>
+        </Reveal>
+      </div>
+    </section>
+  );
 }
-

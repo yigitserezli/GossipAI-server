@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronDown, Globe } from "lucide-react";
 import { STORE_LINKS } from "@/config/store-links";
 import {
   LANDING_LANGUAGES,
@@ -10,15 +11,15 @@ import {
   type LandingCopy,
   type LandingLanguage,
 } from "@/components/app/landing/content";
-import { APPLE_PATH } from "@/components/app/landing/ui";
+import { cn } from "@/lib/utils";
 
 const HEADER_LINKS: Array<{
   href: string;
   key: "features" | "plans" | "howItWorks";
 }> = [
   { href: "#features", key: "features" },
-  { href: "#plans", key: "plans" },
   { href: "#how-it-works", key: "howItWorks" },
+  { href: "#plans", key: "plans" },
 ];
 
 export function LandingNavbar({
@@ -32,80 +33,61 @@ export function LandingNavbar({
   onLanguageChange: (value: LandingLanguage) => void;
   sectionHrefPrefix?: string;
 }) {
-  const [isCompact, setIsCompact] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      // Hysteresis prevents flicker when scroll position hovers around the threshold.
-      setIsCompact((prev) => (prev ? y > 10 : y > 28));
-    };
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <>
-      <div aria-hidden="true" className="h-[104px]" />
-      <div className="fixed inset-x-0 top-3 z-40">
-        <nav
-          className={`stitch-glass mx-auto flex w-[calc(100%-2rem)] max-w-6xl items-center justify-between rounded-2xl border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            isCompact
-              ? "border-(--dt-outline-variant)/60 px-4 py-3 shadow-[0_12px_28px_rgba(8,8,14,0.35)]"
-              : "border-(--dt-outline-variant)/30 px-6 py-5"
-          }`}
-        >
-          <div
-            className={`flex items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isCompact ? "gap-2.5" : "gap-3"}`}
-          >
-            <Image
-              src="/AppIcons/Assets.xcassets/AppIcon.appiconset/60.png"
-              alt="GossipAI logo"
-              width={36}
-              height={36}
-              className={`rounded-xl object-cover shadow-[0_8px_24px_rgba(15,23,42,0.35)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isCompact ? "h-8 w-8" : "h-9 w-9"
-              }`}
-              priority
-            />
-            <span
-              className={`font-semibold tracking-tight text-(--dt-on-surface) transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isCompact ? "text-[13px]" : "text-sm"
-              }`}
-            >
-              GossipAI
-            </span>
-          </div>
-          <div
-            className={`flex items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isCompact ? "gap-3.5" : "gap-5"}`}
-          >
-            {HEADER_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={`${sectionHrefPrefix}${item.href}`}
-                className={`hidden text-(--dt-on-surface-variant) hover:text-(--dt-on-surface) sm:block ${
-                  isCompact ? "text-[13px]" : "text-sm"
-                }`}
-              >
-                {copy[item.key]}
-              </Link>
-            ))}
+    <header
+      className={cn(
+        "sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ease-(--g-ease)",
+        isScrolled
+          ? "bg-[rgba(10,10,10,0.72)] shadow-[inset_0_-1px_0_var(--g-hairline)] backdrop-blur-xl backdrop-saturate-150"
+          : "bg-transparent",
+      )}
+    >
+      <nav className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between gap-6 px-5 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg">
+          <Image
+            src="/AppIcons/Assets.xcassets/AppIcon.appiconset/60.png"
+            alt=""
+            width={28}
+            height={28}
+            className="h-7 w-7 rounded-[8px]"
+            priority
+          />
+          <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">GossipAI</span>
+        </Link>
+
+        <div className="hidden items-center gap-7 md:flex">
+          {HEADER_LINKS.map((item) => (
             <Link
-              href="/support"
-              className={`hidden text-(--dt-on-surface-variant) hover:text-(--dt-on-surface) sm:block ${
-                isCompact ? "text-[13px]" : "text-sm"
-              }`}
+              key={item.href}
+              href={`${sectionHrefPrefix}${item.href}`}
+              className="text-[14px] text-(--g-text-2) transition-colors hover:text-white"
             >
-              {copy.support}
+              {copy[item.key]}
             </Link>
+          ))}
+          <Link href="/support" className="text-[14px] text-(--g-text-2) transition-colors hover:text-white">
+            {copy.support}
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="relative flex h-9 items-center gap-1.5 rounded-full px-2.5 text-(--g-text-2) transition-colors hover:text-white">
+            <Globe className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">Language</span>
             <select
               value={language}
               onChange={(e) => onLanguageChange(e.target.value as LandingLanguage)}
-              className={`rounded-lg border border-(--dt-outline-variant) bg-(--dt-surface-low) text-xs text-(--dt-on-surface) transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isCompact ? "h-8 px-2" : "h-9 px-2.5"
-              }`}
-              aria-label="Landing language"
+              className="cursor-pointer appearance-none bg-transparent pr-4 text-[13px] text-inherit outline-none [&>option]:bg-[#16101f] [&>option]:text-white"
+              aria-label="Language"
             >
               {LANDING_LANGUAGES.map((code) => (
                 <option key={code} value={code}>
@@ -113,22 +95,18 @@ export function LandingNavbar({
                 </option>
               ))}
             </select>
-            <a
-              href={STORE_LINKS.appStore}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center rounded-xl bg-(--dt-primary-container) font-semibold text-[#0A0A0A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-(--dt-primary) ${
-                isCompact ? "gap-1.5 px-3 py-1.5 text-[13px]" : "gap-2 px-4 py-2 text-sm"
-              }`}
-            >
-              <svg viewBox="0 0 814 1000" className="h-3.5 w-3.5 fill-white" xmlns="http://www.w3.org/2000/svg">
-                <path d={APPLE_PATH} />
-              </svg>
-              {copy.download}
-            </a>
-          </div>
-        </nav>
-      </div>
-    </>
+            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5" aria-hidden="true" />
+          </label>
+          <a
+            href={STORE_LINKS.appStore}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center rounded-full bg-white/[0.08] px-4 text-[13px] font-semibold text-white ring-1 ring-(--g-hairline) ring-inset transition-colors hover:bg-white/[0.13]"
+          >
+            {copy.download}
+          </a>
+        </div>
+      </nav>
+    </header>
   );
 }

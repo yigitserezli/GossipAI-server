@@ -64,19 +64,19 @@ export function CookieConsentBanner() {
       aria-label="Cookie notice"
       className="fixed inset-x-0 bottom-0 z-[80] px-4 pb-4 sm:px-6 sm:pb-6"
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 rounded-2xl border border-white/15 bg-[#0c1020]/95 p-4 text-white shadow-2xl shadow-black/30 backdrop-blur md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex max-w-4xl flex-col gap-4 rounded-[24px] bg-[rgba(20,17,24,0.92)] p-5 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10 ring-inset backdrop-blur-xl md:flex-row md:items-center md:justify-between">
         <div className="flex gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[#c792ff]">
             <Cookie className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-sm font-semibold">Cookie ve cihaz depolama bildirimi</h2>
-            <p className="max-w-3xl text-xs leading-5 text-white/78 sm:text-sm">
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Cookie ve cihaz depolama bildirimi</h2>
+            <p className="max-w-3xl text-[13px] leading-[1.55] text-[#a99dbb]">
               GossipAI sadece gerekli ve işlevsel depolama kullanır: oturum güvenliği, dil tercihi,
               destek/admin arayüzü durumu ve bu bildirimi kabul ettiğini hatırlama. Reklam cookie&apos;si,
               üçüncü taraf pikseli veya siteler arası takip kullanmıyoruz.
             </p>
-            <Link href="/cookies" className="inline-flex text-xs font-semibold text-[#8df5dc] hover:underline">
+            <Link href="/cookies" className="inline-flex text-[13px] font-semibold text-[#c792ff] hover:text-white">
               Cookie Policy
             </Link>
           </div>
@@ -86,7 +86,7 @@ export function CookieConsentBanner() {
           <Button
             type="button"
             variant="outline"
-            className="border-white/20 bg-white/8 text-white hover:bg-white/14 hover:text-white"
+            className="h-10 rounded-full border-0 bg-white/[0.08] px-5 text-white ring-1 ring-white/10 ring-inset hover:bg-white/[0.14] hover:text-white"
             onClick={acceptConsent}
           >
             Anladım
@@ -95,7 +95,7 @@ export function CookieConsentBanner() {
             type="button"
             size="icon"
             variant="ghost"
-            className="text-white/75 hover:bg-white/10 hover:text-white"
+            className="rounded-full text-[#a99dbb] hover:bg-white/[0.08] hover:text-white"
             onClick={acceptConsent}
             aria-label="Close cookie notice"
           >
