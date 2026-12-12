@@ -481,35 +481,234 @@ html[data-gai-seen] .gai-loader {
   }
 }
 
-/* Chat scene: shown complete until JS arms it; once armed the pieces wait
-   hidden, and on play they arrive in order while Gossip AI "types". */
-.gai-chat[data-scene="armed"] .gai-seq {
+/* Hero phone: a lifelike iPhone whose screen plays the persona → chat scene.
+   The frame is drawn in CSS so it stays sharp at any density. */
+.gai-iphone {
+  position: relative;
+  width: 340px;
+  padding: 10px;
+  border-radius: 60px;
+  background: linear-gradient(150deg, #6a6a70 0%, #2e2e32 14%, #1c1c1f 42%, #34343a 68%, #151517 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 1px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.5),
+    0 70px 120px -40px rgba(0, 0, 0, 0.95),
+    0 40px 100px -50px rgba(127, 25, 230, 0.65);
+}
+
+.gai-iphone-bezel {
+  border-radius: 50px;
+  padding: 4px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.gai-iphone-screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 1179 / 2556;
+  border-radius: 46px;
+  background:
+    radial-gradient(120% 38% at 50% 0%, rgba(127, 25, 230, 0.22), transparent 70%),
+    #0a0a0a;
+}
+
+.gai-iphone-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  z-index: 30;
+  width: 31%;
+  height: 29px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #000;
+}
+
+.gai-iphone-island::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 10px;
+  height: 10px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #34406a 0%, #121629 45%, #050609 72%);
+  box-shadow: 0 0 0 1.5px #0d0d12;
+}
+
+.gai-iphone-btn {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #18181b, #55555b 50%, #18181b);
+}
+
+.gai-iphone-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 30;
+  width: 36%;
+  height: 5px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.gai-iphone-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 26%, transparent 40%);
+}
+
+@media (max-width: 400px) {
+  .gai-iphone {
+    zoom: 0.9;
+  }
+}
+
+@media (max-width: 350px) {
+  .gai-iphone {
+    zoom: 0.8;
+  }
+}
+
+.gai-ph-stage {
+  position: absolute;
+  inset: 0;
+  transition: opacity 400ms ease;
+}
+
+.gai-ph-screen {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 620ms var(--g-ease),
+    opacity 420ms ease;
+}
+
+.gai-ph-screen[data-state="before"] {
   opacity: 0;
+  transform: translateX(32%);
 }
 
-.gai-chat[data-scene="play"] .gai-seq {
-  animation: gai-rise 560ms var(--g-ease) both;
-  animation-delay: calc(var(--gai-intro) + var(--gai-delay, 0ms));
+.gai-ph-screen[data-state="after"] {
+  opacity: 0;
+  transform: translateX(-22%);
 }
 
-.gai-typing {
-  display: none;
+.gai-ph-screen[data-instant] {
+  transition: none;
+}
+
+.gai-ph-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.18em;
+  border-radius: 1px;
+  background: var(--g-accent);
+  animation: gai-caret 1s steps(1) infinite;
+}
+
+@keyframes gai-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.gai-ph-avatar-img {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 380ms ease,
+    transform 620ms var(--g-ease);
+}
+
+.gai-ph-avatar.is-set .gai-ph-avatar-img {
+  opacity: 1;
+  transform: none;
+}
+
+.gai-ph-tap {
+  position: absolute;
+  inset: 18%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  animation: gai-tap 420ms ease-out both;
+}
+
+@keyframes gai-tap {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* While Gossip AI gets to know them, a brand arc circles the avatar; once
+   ready it settles into a full ring. */
+.gai-ph-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  padding: 3px;
+  background: conic-gradient(from 0deg, transparent 0 35%, var(--g-brand) 70%, var(--g-accent) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: gai-spin 1.1s linear infinite;
+}
+
+.gai-ph-ring.is-done::before {
+  background: var(--g-brand);
+  animation: none;
+}
+
+@keyframes gai-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.gai-ph-msg {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 420ms ease,
+    transform 560ms var(--g-ease);
+}
+
+.gai-ph-msg.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.gai-ph-dots {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 36px;
+  height: 34px;
   padding: 0 14px;
-  border-radius: 18px;
+  border-radius: 17px;
   background: rgba(255, 255, 255, 0.06);
   box-shadow: inset 0 0 0 1px var(--g-hairline);
 }
 
-.gai-chat[data-scene="play"] .gai-typing {
-  display: inline-flex;
-  animation: gai-typing-life 1150ms ease both;
-  animation-delay: calc(var(--gai-intro) + var(--gai-delay, 0ms));
-}
-
-.gai-typing > span {
+.gai-ph-dots > span {
   width: 7px;
   height: 7px;
   border-radius: 999px;
@@ -517,29 +716,12 @@ html[data-gai-seen] .gai-loader {
   animation: gai-typing-dot 900ms ease-in-out infinite;
 }
 
-.gai-typing > span:nth-child(2) {
+.gai-ph-dots > span:nth-child(2) {
   animation-delay: 150ms;
 }
 
-.gai-typing > span:nth-child(3) {
+.gai-ph-dots > span:nth-child(3) {
   animation-delay: 300ms;
-}
-
-@keyframes gai-typing-life {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  12%,
-  82% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: none;
-    visibility: hidden;
-  }
 }
 
 @keyframes gai-typing-dot {
@@ -724,6 +906,8 @@ html[data-gai-seen] .gai-loader {
   .gai-word,
   .gai-float,
   .gai-hero-halo,
+  .gai-ph-ring::before,
+  .gai-ph-caret,
   [data-gai-reveal] {
     animation: none !important;
     opacity: 1 !important;

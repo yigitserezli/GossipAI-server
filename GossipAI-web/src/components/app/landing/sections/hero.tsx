@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { History, ScanSearch } from "lucide-react";
 import type { LandingCopy } from "@/components/app/landing/content";
 import type { SloganEntry } from "@/components/app/landing/types";
-import { ChatPreview, StoreButtons, enterStyle } from "@/components/app/landing/primitives";
+import { HeroPhone } from "@/components/app/landing/hero-phone";
+import { StoreButtons, enterStyle } from "@/components/app/landing/primitives";
 
 /**
  * Splits a line into words that each come up out of a soft blur, one after
@@ -87,19 +88,19 @@ export function LandingHero({
       <div className="gai-hero-stage relative mx-auto w-full max-w-[460px]">
         <div aria-hidden="true" className="gai-hero-halo" />
         <div className="gai-enter-phone" style={enterStyle(260)}>
-          <ChatPreview copy={copy} />
+          <HeroPhone copy={copy} />
         </div>
         <FloatingNote
           icon={<ScanSearch className="h-4 w-4" />}
           label={copy.featureCards[1]?.title ?? ""}
-          className="-left-20 top-[24%]"
+          className="right-[calc(50%+148px)] top-[44%]"
           delay={1250}
           drift="-150px"
         />
         <FloatingNote
           icon={<History className="h-4 w-4" />}
           label={copy.featureCards[3]?.title ?? ""}
-          className="-right-14 top-[12%]"
+          className="left-[calc(50%+150px)] top-[17%]"
           delay={1450}
           drift="-60px"
         />

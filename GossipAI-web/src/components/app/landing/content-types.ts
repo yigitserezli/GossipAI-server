@@ -97,6 +97,25 @@ export type LandingCopy = {
     close: string;
   };
   /** The illustrative exchange in the hero's chat preview. */
+  /** The hero phone's scene: a persona is set up, then the chat starts. */
+  phone: {
+    avatar: "vera" | "dante";
+    newPersona: string;
+    createTitle: string;
+    nameLabel: string;
+    relationshipLabel: string;
+    relationships: [string, string, string, string];
+    situationTitle: string;
+    situationLabel: string;
+    situation: string;
+    styleLabel: string;
+    style: string;
+    continue: string;
+    preparing: string;
+    checks: [string, string, string];
+    pause: string;
+    play: string;
+  };
   demo: {
     caption: string;
     name: string;

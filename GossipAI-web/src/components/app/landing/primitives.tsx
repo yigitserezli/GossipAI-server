@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { Sparkles } from "lucide-react";
 import { STORE_LINKS, isStoreLinkLive } from "@/config/store-links";
 import type { LandingCopy } from "@/components/app/landing/content";
 import { APPLE_PATH, PlayIcon } from "@/components/app/landing/ui";
@@ -68,42 +67,6 @@ export function Reveal({
 
 function supportsScrollTimeline() {
   return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline: view()");
-}
-
-/**
- * Plays the chat preview's little scene (the question, Gossip AI typing,
- * then the read) once the phone is on screen. Until JS arms it the scene is
- * simply shown complete, so nothing depends on the script running.
- */
-function useChatScene() {
-  const ref = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const rect = element.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.85) {
-      element.dataset.scene = "play";
-      return;
-    }
-
-    element.dataset.scene = "armed";
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        element.style.setProperty("--gai-intro", "0ms");
-        element.dataset.scene = "play";
-        observer.disconnect();
-      },
-      { rootMargin: "0px 0px -20% 0px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return ref;
 }
 
 /** Staggered entrance on first paint, for content that is above the fold. */
@@ -177,98 +140,5 @@ export function SectionTitle({
     >
       {children}
     </Tag>
-  );
-}
-
-/**
- * A still of the app's chat screen, drawn in markup so it stays sharp and
- * speaks the visitor's language. The exchange is an illustration of how a
- * reply reads, not a real user's conversation.
- */
-export function ChatPreview({ copy }: { copy: LandingCopy }) {
-  const demo = copy.demo;
-  const initial = demo.name.charAt(0);
-  const sceneRef = useChatScene();
-
-  return (
-    <figure
-      ref={(node: HTMLElement | null) => {
-        sceneRef.current = node;
-      }}
-      aria-label={demo.caption}
-      className="gai-chat relative mx-auto w-full max-w-[380px] overflow-hidden rounded-[44px] bg-[#0b0a0d] p-2 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.9),0_30px_80px_-40px_rgba(127,25,230,0.55)] ring-1 ring-white/10"
-    >
-      <div className="relative overflow-hidden rounded-[36px] bg-[radial-gradient(120%_45%_at_50%_0%,rgba(127,25,230,0.18),transparent_70%),#0a0a0a]">
-        <div className="flex items-center justify-between px-7 pt-4 text-[13px] font-semibold text-white">
-          <span className="gai-tabular">09:41</span>
-          <span aria-hidden="true" className="h-[22px] w-[84px] rounded-full bg-black" />
-          <span aria-hidden="true" className="flex items-center gap-1">
-            <span className="h-2.5 w-4 rounded-[3px] bg-white/85" />
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3 px-5 pb-3 pt-5">
-          <span
-            aria-hidden="true"
-            className="grid h-10 w-10 place-items-center rounded-full bg-[#3a1d34] text-[15px] font-semibold text-[#f3a6d8]"
-          >
-            {initial}
-          </span>
-          <span className="flex flex-col leading-tight">
-            <span className="text-[17px] font-semibold tracking-[-0.02em] text-white">{demo.name}</span>
-            <span className="text-[13px] text-(--g-text-2)">Gossip AI</span>
-          </span>
-        </div>
-        <div className="mx-5 h-px bg-(--g-hairline)" />
-
-        <div className="space-y-5 px-5 pb-5 pt-8">
-          <p
-            className="gai-seq ml-auto w-fit max-w-[82%] rounded-[22px] rounded-br-md bg-[#2a2230] px-4 py-3 text-[15px] leading-[1.4] text-white"
-            style={enterStyle(380)}
-          >
-            {demo.user}
-          </p>
-
-          <div className="space-y-3">
-            <span className="gai-seq flex items-center gap-2 text-[13px] font-semibold text-(--g-text-2)" style={enterStyle(900)}>
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-white/[0.07]">
-                <Sparkles className="h-3.5 w-3.5 text-[#f3a6d8]" aria-hidden="true" />
-              </span>
-              Gossip AI
-            </span>
-            <div className="relative">
-              <span aria-hidden="true" className="gai-typing absolute left-0 top-0" style={enterStyle(980)}>
-                <span />
-                <span />
-                <span />
-              </span>
-              <p className="gai-seq text-[15px] leading-[1.5] text-white/92" style={enterStyle(2150)}>
-                {demo.read}
-              </p>
-              <p
-                className="gai-seq mt-3 rounded-2xl bg-white/[0.045] px-4 py-3 text-[15px] leading-[1.45] text-white ring-1 ring-(--g-hairline) ring-inset"
-                style={enterStyle(2450)}
-              >
-                “{demo.draft}”
-              </p>
-              <p className="gai-seq mt-3 text-[15px] leading-[1.5] text-white/92" style={enterStyle(2750)}>
-                {demo.after}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="px-3 pb-3">
-          <div className="flex h-12 items-center justify-between rounded-full bg-white/[0.05] pl-5 pr-1.5 ring-1 ring-(--g-hairline) ring-inset">
-            <span className="text-[15px] text-(--g-text-3)">{demo.composer}</span>
-            <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.08]">
-              <svg viewBox="0 0 16 16" className="h-4 w-4 text-white/60" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </div>
-    </figure>
   );
 }
