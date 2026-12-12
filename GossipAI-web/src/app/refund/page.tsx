@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { RefundPageClient } from "@/components/app/legal/refund-page-client";
 
 export const metadata: Metadata = {
-  title: "Refund Policy – GossipAI",
-  description: "Billing, cancellation, and refund terms for GossipAI subscriptions and in-app purchases.",
+  title: "İade Politikası",
+  description: "Gossip AI abonelikleri ve uygulama içi satın alımlar için ödeme, iptal ve iade koşulları.",
+  alternates: { canonical: "/refund" },
 };
 
 export default function RefundPage() {

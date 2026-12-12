@@ -145,12 +145,12 @@ export function AdminGate() {
             autoFocus
             containerClassName="justify-center"
           >
-            <InputOTPGroup className="gap-2.5 rounded-none">
+            <InputOTPGroup className="gap-1.5 rounded-none min-[375px]:gap-2 min-[414px]:gap-2.5">
               {Array.from({ length: 6 }).map((_, index) => (
                 <InputOTPSlot
                   key={index}
                   index={index}
-                  className="size-[52px] rounded-[14px] border border-[var(--admin-hairline)] bg-white/[0.03] text-[20px] font-semibold transition-[border-color,box-shadow] duration-200 first:rounded-[14px] first:border-l data-[active=true]:border-[#a950f9] data-[active=true]:ring-[3px] data-[active=true]:ring-[rgba(169,80,249,0.22)] last:rounded-[14px]"
+                  className="size-10 rounded-[12px] min-[375px]:size-[46px] min-[414px]:size-[52px] min-[414px]:rounded-[14px] border border-[var(--admin-hairline)] bg-white/[0.03] text-[18px] font-semibold transition-[border-color,box-shadow] duration-200 first:rounded-[12px] first:border-l min-[414px]:text-[20px] min-[414px]:first:rounded-[14px] data-[active=true]:border-[#a950f9] data-[active=true]:ring-[3px] data-[active=true]:ring-[rgba(169,80,249,0.22)] last:rounded-[12px] min-[414px]:last:rounded-[14px]"
                 />
               ))}
             </InputOTPGroup>

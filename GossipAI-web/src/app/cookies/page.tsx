@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { CookiePageClient } from "@/components/app/legal/cookie-page-client";
 
 export const metadata: Metadata = {
-  title: "Cookie Policy – GossipAI",
-  description: "How GossipAI uses cookies and similar browser technologies on gossip-ai.site.",
+  title: "Çerez Politikası",
+  description: "gossip-ai.site üzerinde çerezleri ve benzer tarayıcı teknolojilerini nasıl kullandığımız.",
+  alternates: { canonical: "/cookies" },
 };
 
 export default function CookiesPage() {

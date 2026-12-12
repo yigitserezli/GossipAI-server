@@ -28,7 +28,7 @@ export function LandingFooter({ copy, sectionHrefPrefix = "" }: { copy: LandingC
               height={28}
               className="h-7 w-7 rounded-[8px]"
             />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">GossipAI</span>
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">Gossip AI</span>
           </Link>
           <p className="mt-4 max-w-[30ch] text-[14px] leading-[1.6] text-(--g-text-2)">{copy.missionDescription}</p>
         </div>
@@ -65,7 +65,7 @@ export function LandingFooter({ copy, sectionHrefPrefix = "" }: { copy: LandingC
       </div>
       <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3 border-t border-(--g-hairline) px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="text-[13px] text-(--g-text-3)">
-          © {new Date().getFullYear()} GossipAI. {copy.footerRights}
+          © {new Date().getFullYear()} Gossip AI. {copy.footerRights}
         </p>
         <a
           href="https://otters.studio"

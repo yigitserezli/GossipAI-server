@@ -57,7 +57,7 @@ export function LegalShell({
               className="h-7 w-7 rounded-[8px]"
               priority
             />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">GossipAI</span>
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">Gossip AI</span>
           </Link>
           <div className="flex items-center gap-3">
             {navExtra}
@@ -86,7 +86,7 @@ export function LegalShell({
       <footer className="border-t border-(--g-hairline)">
         <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p className="text-[13px] text-(--g-text-3)">
-            © {new Date().getFullYear()} GossipAI. {footerRights}
+            © {new Date().getFullYear()} Gossip AI. {footerRights}
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
             {footerLinks.map((link) => (
