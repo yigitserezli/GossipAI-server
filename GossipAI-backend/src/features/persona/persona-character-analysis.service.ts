@@ -1,6 +1,6 @@
 import { AppError } from "../../shared/errors/app-error";
 import { prisma } from "../../lib/prisma";
-import { calculatePersonaCharacterAnalysis, isCharacterQuestionId, type CharacterAnswerScore } from "./persona-character-scoring";
+import { PERSONA_CHARACTER_SCORING_VERSION, calculatePersonaCharacterAnalysis, isCharacterQuestionId, type CharacterAnswerScore } from "./persona-character-scoring";
 
 const ownedPersona = async (userId: string, personaId: string) => {
   const persona = await prisma.persona.findFirst({ where: { id: personaId, userId }, select: { id: true } });
@@ -33,10 +33,19 @@ export const personaCharacterAnalysisService = {
     await ownedPersona(userId, personaId);
     const analysis = await prisma.personaCharacterAnalysis.upsert({
       where: { personaId },
-      create: { personaId },
+      // The column default is an old version; a new analysis is scored with the current one.
+      create: { personaId, scoringVersion: PERSONA_CHARACTER_SCORING_VERSION },
       update: {},
       include: { answers: { orderBy: { questionId: "asc" } } },
     });
+    if (!analysis.answers.length && analysis.scoringVersion !== PERSONA_CHARACTER_SCORING_VERSION) {
+      // Started before a scoring change and never answered: nothing was scored with the old version.
+      return serialize(await prisma.personaCharacterAnalysis.update({
+        where: { personaId },
+        data: { scoringVersion: PERSONA_CHARACTER_SCORING_VERSION },
+        include: { answers: { orderBy: { questionId: "asc" } } },
+      }));
+    }
     return serialize(analysis);
   },
 

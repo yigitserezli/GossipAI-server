@@ -62,6 +62,7 @@ const toResponse = async (persona: PersonaWithInsight) => ({
   relationshipType: persona.relationshipType,
   avatarEmoji: persona.avatarEmoji,
   avatarUrl: persona.avatarObjectKey ? await r2AvatarService.createReadUrl(persona.avatarObjectKey) : null,
+  avatarPreset: persona.avatarPreset,
   themeKey: persona.themeKey,
   whoIsThis: persona.whoIsThis,
   thoughtsFeelings: persona.thoughtsFeelings,
@@ -104,6 +105,27 @@ const validateAvatarInput = (userId: string, input: CreatePersonaInput | UpdateP
   }
 };
 
+const premiumAvatarError = () =>
+  new AppError("Premium membership is required for character avatars.", 403, undefined, "PREMIUM_MODE_REQUIRED", true);
+
+const assertCanUseAvatarPreset = async (userId: string, input: CreatePersonaInput | UpdatePersonaInput) => {
+  if (!input.avatarPreset) return;
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true } });
+  if (user?.plan !== SubscriptionPlan.premium) throw premiumAvatarError();
+};
+
+// One avatar is shown at a time: a new photo replaces the character, a new character replaces the photo.
+const avatarData = (input: CreatePersonaInput | UpdatePersonaInput) => {
+  const hasNewPhoto = Boolean(input.avatarUrl || input.avatarObjectKey);
+  return {
+    ...(input.avatarEmoji !== undefined ? { avatarEmoji: input.avatarEmoji } : {}),
+    ...(hasNewPhoto ? { avatarUrl: input.avatarUrl, avatarObjectKey: input.avatarObjectKey, avatarPreset: null } : {}),
+    ...(input.removeAvatar ? { avatarUrl: null, avatarObjectKey: null } : {}),
+    ...(input.avatarPreset !== undefined && !hasNewPhoto ? { avatarPreset: input.avatarPreset } : {}),
+    ...(input.avatarPreset && !hasNewPhoto ? { avatarUrl: null, avatarObjectKey: null } : {}),
+  };
+};
+
 export const personaService = {
   maxPerUser: MAX_PERSONAS_PER_USER,
 
@@ -140,6 +162,7 @@ export const personaService = {
 
   async create(userId: string, input: CreatePersonaInput) {
     validateAvatarInput(userId, input);
+    await assertCanUseAvatarPreset(userId, input);
     const persona = await prisma.$transaction(async (tx) => {
       // Serialize persona creation per owner. Locking the already-owned user
       // row is portable across our PostgreSQL connection setup and keeps the
@@ -166,9 +189,7 @@ export const personaService = {
           name: input.name,
           relationshipType: input.relationshipType,
           themeKey: input.themeKey,
-          avatarEmoji: input.avatarEmoji,
-          avatarUrl: input.avatarUrl,
-          avatarObjectKey: input.avatarObjectKey,
+          ...avatarData(input),
           ...inputFields(input),
         },
         include: { insight: true, characterAnalysis: true, whatsappImports: { orderBy: { createdAt: "desc" }, take: 1, select: { id: true, status: true, createdAt: true, updatedAt: true } }, _count: { select: { conversations: true } } },
@@ -180,20 +201,21 @@ export const personaService = {
 
   async update(userId: string, personaId: string, input: UpdatePersonaInput) {
     const existing = await findOwned(userId, personaId);
+    if (!Object.values(input).some((value) => value !== undefined)) return toResponse(existing);
     const hasNewAvatar = Boolean(input.avatarUrl || input.avatarObjectKey);
     validateAvatarInput(userId, input);
+    await assertCanUseAvatarPreset(userId, input);
+    const clearsPhoto = input.removeAvatar || hasNewAvatar || Boolean(input.avatarPreset);
 
     const updated = await prisma.persona.update({
       where: { id: personaId },
       data: {
         ...inputFields(input),
-        ...(input.avatarEmoji !== undefined ? { avatarEmoji: input.avatarEmoji } : {}),
-        ...(hasNewAvatar ? { avatarUrl: input.avatarUrl, avatarObjectKey: input.avatarObjectKey } : {}),
-        ...(input.removeAvatar ? { avatarUrl: null, avatarObjectKey: null } : {}),
+        ...avatarData(input),
       },
       include: { insight: true, characterAnalysis: true, whatsappImports: { orderBy: { createdAt: "desc" }, take: 1, select: { id: true, status: true, createdAt: true, updatedAt: true } }, _count: { select: { conversations: true } } },
     });
-    if ((input.removeAvatar || hasNewAvatar) && existing.avatarObjectKey) {
+    if (clearsPhoto && existing.avatarObjectKey && existing.avatarObjectKey !== input.avatarObjectKey) {
       await r2AvatarService.delete(existing.avatarObjectKey).catch(() => undefined);
     }
     return toResponse(updated);

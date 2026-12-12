@@ -8,11 +8,37 @@ import { personaMemoryService } from "./persona-memory.service";
 
 import { WHATSAPP_ANALYSIS_TASK, readWhatsAppEvidence, whatsappDeepOutputSchema, whatsappMemorySchema, assertKnownSources } from "./whatsapp-analysis.contract";
 import { personaInsightRepository } from "./persona-insight.repository";
+import { subscriptionService } from "../subscription/subscription.service";
 
 export const personaInsightInference = { run: runPersonaAgent, runDeep: runStructuredPersonaAgent };
 
+/**
+ * How a user-requested refresh counts against the daily quota.
+ * - "reserve": an explicit analysis; it uses one prompt, given back if the AI call fails.
+ * - "require": a background refresh the app starts on its own; it uses no prompt, but
+ *   stops once today's quota is gone and is capped per hour.
+ * Refreshes the server starts itself (after a chat turn, for an import) pass none.
+ */
+export type InsightUsagePolicy = "reserve" | "require";
+
+export const BACKGROUND_REFRESHES_PER_HOUR = 20;
+const HOUR_MS = 60 * 60_000;
+const backgroundRefreshes = new Map<string, number[]>();
+
+/** Per-instance backstop against a client looping refreshes; the daily quota is the real limit. */
+export const takeBackgroundRefreshSlot = (userId: string, now = Date.now()) => {
+  const recent = (backgroundRefreshes.get(userId) ?? []).filter((at) => now - at < HOUR_MS);
+  if (recent.length >= BACKGROUND_REFRESHES_PER_HOUR) {
+    backgroundRefreshes.set(userId, recent);
+    throw new AppError("Too many insight refreshes. Try again later.", 429, undefined, "RATE_LIMITED", true);
+  }
+  recent.push(now);
+  backgroundRefreshes.set(userId, recent);
+};
+export const resetBackgroundRefreshSlots = () => backgroundRefreshes.clear();
+
 export const personaInsightService = {
-  async refresh(userId: string, personaId: string, requestedConversationId?: string, language = "en", importJob?: { id: string; workerToken: string }) {
+  async refresh(userId: string, personaId: string, requestedConversationId?: string, language = "en", importJob?: { id: string; workerToken: string }, usage?: InsightUsagePolicy) {
     const snapshotAt = new Date();
     await aiConsentService.requireActive(userId);
     const persona = await prisma.persona.findFirst({ where: { id: personaId, userId }, include: { insight: { select: { personaId: true } } } });
@@ -59,7 +85,28 @@ export const personaInsightService = {
     if (importJob && !records.some((record) => record.importId === importJob.id)) {
       throw new AppError("WhatsApp evidence is incomplete.", 422, undefined, "WHATSAPP_EVIDENCE_INCOMPLETE", true);
     }
-    const config = { apiKey: env.OPENAI_API_KEY, agentId: env.OPENAI_PERSONA_AGENT_ID };
+    if (usage === "require") {
+      await subscriptionService.assertDailyQuotaRemaining(userId);
+      takeBackgroundRefreshSlot(userId);
+    }
+    const reservation = usage === "reserve" ? await subscriptionService.reserveDailyUsage(userId) : null;
+    try {
+      const config = { apiKey: env.OPENAI_API_KEY, agentId: env.OPENAI_PERSONA_AGENT_ID };
+      return await this.runAndSave({ config, userId, personaId, language, snapshotAt, payload, records, imports, conversationId: conversation?.id ?? null, latestMessage, importJob });
+    } catch (error) {
+      if (reservation) await subscriptionService.releaseDailyUsage(userId, reservation.date).catch(() => undefined);
+      throw error;
+    }
+  },
+
+  async runAndSave({ config, userId, personaId, language, snapshotAt, payload, records, imports, conversationId, latestMessage, importJob }: {
+    config: { apiKey: string; agentId: string }; userId: string; personaId: string; language: string; snapshotAt: Date;
+    payload: ReturnType<typeof buildPersonaInsightAgentPayload>;
+    records: NonNullable<ReturnType<typeof readWhatsAppEvidence>>[];
+    imports: { id: string; derivedSummary: string | null }[];
+    conversationId: string | null; latestMessage: string | null;
+    importJob?: { id: string; workerToken: string };
+  }) {
     const output = records.length
       ? await personaInsightInference.runDeep({
           ...payload,
@@ -82,7 +129,7 @@ export const personaInsightService = {
     }
     await aiConsentService.requireActive(userId);
     const insight = await personaInsightRepository.save({ userId, personaId, language, snapshotAt, output,
-      latestMessage, conversationId: conversation?.id ?? null, sourceImportIds: imports.map((item) => item.id), importJob });
+      latestMessage, conversationId, sourceImportIds: imports.map((item) => item.id), importJob });
 
     return {
       personaMemory: insight.personaMemoryJson,

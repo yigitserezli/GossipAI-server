@@ -241,7 +241,7 @@ export const conversationService = {
       take,
       include: {
         state: true,
-        persona: { select: { id: true, name: true, themeKey: true, avatarEmoji: true } },
+        persona: { select: { id: true, name: true, themeKey: true, avatarEmoji: true, avatarPreset: true } },
         messages: {
           orderBy: {
             createdAt: "desc"
@@ -270,7 +270,7 @@ export const conversationService = {
         personaId: conversation.personaId,
         personaInsightsEnabled: conversation.personaInsightsEnabled,
         persona: conversation.persona
-          ? { id: conversation.persona.id, name: conversation.persona.name, themeKey: conversation.persona.themeKey, avatarEmoji: conversation.persona.avatarEmoji }
+          ? { id: conversation.persona.id, name: conversation.persona.name, themeKey: conversation.persona.themeKey, avatarEmoji: conversation.persona.avatarEmoji, avatarPreset: conversation.persona.avatarPreset }
           : null,
         createdAt: conversation.createdAt.toISOString(),
         updatedAt: conversation.updatedAt.toISOString(),
@@ -347,7 +347,7 @@ export const conversationService = {
       },
       include: {
         state: true,
-        persona: { select: { id: true, name: true, themeKey: true, avatarEmoji: true } },
+        persona: { select: { id: true, name: true, themeKey: true, avatarEmoji: true, avatarPreset: true } },
         messages: {
           orderBy: {
             createdAt: "desc"
@@ -372,7 +372,7 @@ export const conversationService = {
       personaId: conversation.personaId,
       personaInsightsEnabled: conversation.personaInsightsEnabled,
       persona: conversation.persona
-        ? { id: conversation.persona.id, name: conversation.persona.name, themeKey: conversation.persona.themeKey, avatarEmoji: conversation.persona.avatarEmoji }
+        ? { id: conversation.persona.id, name: conversation.persona.name, themeKey: conversation.persona.themeKey, avatarEmoji: conversation.persona.avatarEmoji, avatarPreset: conversation.persona.avatarPreset }
         : null,
       createdAt: conversation.createdAt.toISOString(),
       updatedAt: conversation.updatedAt.toISOString(),

@@ -18,6 +18,14 @@ function resolveEffectivePlan(plan: SubscriptionPlan, premiumExpiresAt: Date | n
   return plan;
 }
 
+const dailyLimitError = (limit: number, used: number, plan: SubscriptionPlan) => new AppError(
+  `Gunluk ${limit} prompt limitine ulastiniz. ${plan === "basic" ? "Premium plana yukselerek limiti 100'e cikarabilirsiniz." : "Yarin tekrar deneyebilirsiniz."}`,
+  429,
+  { dailyLimit: limit, used, plan },
+  "DAILY_LIMIT_EXCEEDED",
+  true,
+);
+
 export const subscriptionService = {
   getPublicPlans() {
     return [
@@ -93,15 +101,7 @@ export const subscriptionService = {
   async checkAndIncrementUsage(userId: string): Promise<{ count: number; limit: number; remaining: number }> {
     const { count, limit, plan } = await this.getDailyUsage(userId);
 
-    if (count >= limit) {
-      throw new AppError(
-        `Gunluk ${limit} prompt limitine ulastiniz. ${plan === "basic" ? "Premium plana yukselerek limiti 100'e cikarabilirsiniz." : "Yarin tekrar deneyebilirsiniz."}`,
-        429,
-        { dailyLimit: limit, used: count, plan },
-        "DAILY_LIMIT_EXCEEDED",
-        true,
-      );
-    }
+    if (count >= limit) throw dailyLimitError(limit, count, plan);
 
     await this.incrementUsage(userId);
 
@@ -110,6 +110,30 @@ export const subscriptionService = {
       limit,
       remaining: Math.max(0, limit - count - 1),
     };
+  },
+
+  /**
+   * Atomically takes one prompt from today's quota, so concurrent calls cannot
+   * overrun the limit. Returns the quota day so a failed call can give it back.
+   */
+  async reserveDailyUsage(userId: string): Promise<{ date: Date }> {
+    const { count, limit, plan } = await this.getDailyUsage(userId);
+    const date = todayUTC();
+    await prisma.dailyUsage.upsert({ where: { userId_date: { userId, date } }, create: { userId, date, count: 0 }, update: {} });
+    const reserved = await prisma.dailyUsage.updateMany({ where: { userId, date, count: { lt: limit } }, data: { count: { increment: 1 } } });
+    if (!reserved.count) throw dailyLimitError(limit, Math.max(count, limit), plan);
+    return { date };
+  },
+
+  /** Gives back a prompt taken by reserveDailyUsage when the AI call failed. */
+  async releaseDailyUsage(userId: string, date: Date): Promise<void> {
+    await prisma.dailyUsage.updateMany({ where: { userId, date, count: { gt: 0 } }, data: { count: { decrement: 1 } } });
+  },
+
+  /** Fails with the daily-limit error when nothing is left today, without using a prompt. */
+  async assertDailyQuotaRemaining(userId: string): Promise<void> {
+    const { count, limit, remaining, plan } = await this.getDailyUsage(userId);
+    if (remaining <= 0) throw dailyLimitError(limit, count, plan);
   },
 
   async upgradePlan(userId: string, plan: SubscriptionPlan) {

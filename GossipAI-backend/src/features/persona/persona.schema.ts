@@ -22,6 +22,9 @@ const avatarFields = {
   avatarUrl: z.string().url().max(2_000).optional(),
   avatarObjectKey: z.string().trim().min(1).max(1_024).optional(),
   removeAvatar: z.boolean().optional(),
+  // A premium character illustration bundled with the app, by its catalog key.
+  // null clears it. The app maps the key to its image, so new keys need no deploy.
+  avatarPreset: z.string().trim().regex(/^[a-z0-9-]{1,32}$/).nullable().optional(),
 };
 
 export const createPersonaSchema = z.object({
@@ -47,8 +50,9 @@ export const updatePersonaSchema = z
     currentSituation: optionalText(2_000).nullable(),
     communicationStyle: optionalText(1_000).nullable(),
     ...avatarFields,
-  })
-  .refine((value) => Object.keys(value).length > 0, "At least one persona field is required.");
+  });
+// An empty update is allowed and changes nothing: released apps send one when the
+// user taps Save without editing.
 
 export const refreshPersonaInsightsSchema = z.object({
   conversationId: z.string().uuid().optional(),
@@ -68,6 +72,10 @@ export const createWhatsAppImportUploadUrlSchema = z.object({
 export const createWhatsAppImportSchema = createWhatsAppImportUploadUrlSchema.extend({
   importId: z.string().uuid(),
   objectKey: z.string().trim().min(1).max(1_024),
+  language: refreshPersonaInsightsSchema.shape.language,
+});
+
+export const relationshipAnalysisSchema = z.object({
   language: refreshPersonaInsightsSchema.shape.language,
 });
 

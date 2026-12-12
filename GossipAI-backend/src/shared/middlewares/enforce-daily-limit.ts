@@ -3,7 +3,8 @@ import { AppError } from "../errors/app-error";
 import { subscriptionService } from "../../features/subscription/subscription.service";
 import { env } from "../../config/env";
 
-const isDeveloperEmail = (email: string): boolean => {
+export const isDeveloperEmail = (email: string | undefined): boolean => {
+  if (!email) return false;
   if (!env.DEVELOPER_EMAILS) return false;
   return env.DEVELOPER_EMAILS.split(",").map((e) => e.trim().toLowerCase()).includes(email.toLowerCase());
 };

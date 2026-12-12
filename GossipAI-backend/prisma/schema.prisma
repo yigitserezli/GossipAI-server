@@ -81,31 +81,31 @@ enum ExternalDeletionProvider {
 }
 
 model User {
-  id              String           @id @default(uuid())
-  name            String
-  email           String           @unique
-  passwordHash    String?
-  preferredLanguage String         @default("en")
-  lastAppActiveAt DateTime?
-  tokenVersion    Int              @default(0)
-  plan              SubscriptionPlan @default(basic)
-  premiumExpiresAt  DateTime?
-  gender            String?
-  createdAt         DateTime         @default(now())
-  gossips         Gossip[]
-  refreshSessions RefreshSession[]
-  conversations   Conversation[]
-  memoryItems     MemoryItem[]
-  dailyUsages     DailyUsage[]
-  passwordResets  PasswordResetToken[]
-  pushDevices     PushDevice[]
-  notificationDeliveries NotificationDelivery[]
-  supportTickets  SupportTicket[]
-  aiConsentEvents AiConsentEvent[]
+  id                         String                      @id @default(uuid())
+  name                       String
+  email                      String                      @unique
+  passwordHash               String?
+  preferredLanguage          String                      @default("en")
+  lastAppActiveAt            DateTime?
+  tokenVersion               Int                         @default(0)
+  plan                       SubscriptionPlan            @default(basic)
+  premiumExpiresAt           DateTime?
+  gender                     String?
+  createdAt                  DateTime                    @default(now())
+  gossips                    Gossip[]
+  refreshSessions            RefreshSession[]
+  conversations              Conversation[]
+  memoryItems                MemoryItem[]
+  dailyUsages                DailyUsage[]
+  passwordResets             PasswordResetToken[]
+  pushDevices                PushDevice[]
+  notificationDeliveries     NotificationDelivery[]
+  supportTickets             SupportTicket[]
+  aiConsentEvents            AiConsentEvent[]
   modelTrainingConsentEvents ModelTrainingConsentEvent[]
-  oauthAccounts   OAuthAccount[]
-  oauthLoginGrants OAuthLoginGrant[]
-  personas        Persona[]
+  oauthAccounts              OAuthAccount[]
+  oauthLoginGrants           OAuthLoginGrant[]
+  personas                   Persona[]
 
   @@map("users")
 }
@@ -124,16 +124,16 @@ model OAuthAccount {
 }
 
 model OAuthLoginGrant {
-  id            String   @id @default(uuid())
-  tokenHash     String   @unique
+  id            String    @id @default(uuid())
+  tokenHash     String    @unique
   userId        String?
   googleSubject String
   googleEmail   String
   googleName    String?
   expiresAt     DateTime
   consumedAt    DateTime?
-  createdAt     DateTime @default(now())
-  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  user          User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([expiresAt])
   @@map("oauth_login_grants")
@@ -184,17 +184,17 @@ model ExternalDeletionTask {
 }
 
 model SupportTicket {
-  id          String              @id @default(uuid())
-  userId      String?
-  contactName String
+  id           String              @id @default(uuid())
+  userId       String?
+  contactName  String
   contactEmail String
-  category    String              @default("general")
-  subject     String
-  message     String
-  status      SupportTicketStatus @default(open)
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  user        User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category     String              @default("general")
+  subject      String
+  message      String
+  status       SupportTicketStatus @default(open)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
@@ -203,37 +203,37 @@ model SupportTicket {
 }
 
 model PushDevice {
-  id              String             @id @default(uuid())
-  userId          String
-  token           String             @unique
-  platform        PushDevicePlatform
-  appVersion      String?
-  deviceLanguage  String?
-  notificationsEnabled Boolean       @default(true)
-  lastSeenAt      DateTime           @default(now())
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  deliveries      NotificationDelivery[]
+  id                   String                 @id @default(uuid())
+  userId               String
+  token                String                 @unique
+  platform             PushDevicePlatform
+  appVersion           String?
+  deviceLanguage       String?
+  notificationsEnabled Boolean                @default(true)
+  lastSeenAt           DateTime               @default(now())
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries           NotificationDelivery[]
 
   @@index([userId, platform])
   @@map("push_devices")
 }
 
 model NotificationCampaign {
-  id                String                    @id @default(uuid())
-  scenario          NotificationScenario
-  status            NotificationCampaignStatus @default(draft)
-  titleByLanguage   Json
-  bodyByLanguage    Json
-  deepLink          String?
-  targetPlan        SubscriptionPlan?
-  scheduledAt       DateTime?
-  sentAt            DateTime?
-  createdBy         String?
-  createdAt         DateTime                  @default(now())
-  updatedAt         DateTime                  @updatedAt
-  deliveries        NotificationDelivery[]
+  id              String                     @id @default(uuid())
+  scenario        NotificationScenario
+  status          NotificationCampaignStatus @default(draft)
+  titleByLanguage Json
+  bodyByLanguage  Json
+  deepLink        String?
+  targetPlan      SubscriptionPlan?
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  createdBy       String?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  deliveries      NotificationDelivery[]
 
   @@index([scenario, status])
   @@index([scheduledAt])
@@ -241,17 +241,17 @@ model NotificationCampaign {
 }
 
 model NotificationDelivery {
-  id                String                   @id @default(uuid())
-  campaignId        String
-  userId            String
-  deviceId          String
-  status            NotificationDeliveryStatus @default(queued)
-  sentAt            DateTime?
-  errorMessage      String?
-  createdAt         DateTime                 @default(now())
-  campaign          NotificationCampaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  user              User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  device            PushDevice               @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  id           String                     @id @default(uuid())
+  campaignId   String
+  userId       String
+  deviceId     String
+  status       NotificationDeliveryStatus @default(queued)
+  sentAt       DateTime?
+  errorMessage String?
+  createdAt    DateTime                   @default(now())
+  campaign     NotificationCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user         User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device       PushDevice                 @relation(fields: [deviceId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([campaignId, status])
@@ -285,16 +285,16 @@ model Gossip {
 }
 
 model RefreshSession {
-  jti          String   @id
+  jti          String    @id
   userId       String
   tokenVersion Int
-  sessionId    String   @default(uuid())
+  sessionId    String    @default(uuid())
   ipAddress    String?
   userAgent    String?
-  createdAt    DateTime @default(now())
-  lastUsedAt   DateTime @default(now())
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime  @default(now())
   revokedAt    DateTime?
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([sessionId])
@@ -303,24 +303,24 @@ model RefreshSession {
 }
 
 model Conversation {
-  id              String             @id @default(uuid())
-  userId          String
-  title           String?
-  mode            String             @default("HELP_ME_REPLY")
-  style           String?
-  relation        String?
-  status          ConversationStatus @default(active)
-  memoryMode      MemoryMode         @default(summary_only)
-  personaId       String?
-  personaSnapshot Json?
-  personaInsightsEnabled Boolean     @default(false)
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  messages        Message[]
-  state           ConversationState?
-  sourceMemories  MemoryItem[]
-  persona         Persona?           @relation(fields: [personaId], references: [id], onDelete: SetNull)
+  id                     String             @id @default(uuid())
+  userId                 String
+  title                  String?
+  mode                   String             @default("HELP_ME_REPLY")
+  style                  String?
+  relation               String?
+  status                 ConversationStatus @default(active)
+  memoryMode             MemoryMode         @default(summary_only)
+  personaId              String?
+  personaSnapshot        Json?
+  personaInsightsEnabled Boolean            @default(false)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages               Message[]
+  state                  ConversationState?
+  sourceMemories         MemoryItem[]
+  persona                Persona?           @relation(fields: [personaId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([personaId])
@@ -328,22 +328,23 @@ model Conversation {
 }
 
 model Persona {
-  id                 String          @id @default(uuid())
+  id                 String                    @id @default(uuid())
   userId             String
   name               String
   relationshipType   String
   avatarEmoji        String?
   avatarUrl          String?
   avatarObjectKey    String?
-  themeKey           String          @default("violet")
+  avatarPreset       String?
+  themeKey           String                    @default("violet")
   whoIsThis          String?
   thoughtsFeelings   String?
   goals              String?
   currentSituation   String?
   communicationStyle String?
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
-  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  user               User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   insight            PersonaInsight?
   characterAnalysis  PersonaCharacterAnalysis?
   whatsappImports    PersonaWhatsAppImport[]
@@ -354,91 +355,91 @@ model Persona {
 }
 
 model PersonaInsight {
-  personaId                 String   @id
-  summary                   String
-  confidence                Int
-  communicationStyle        String?
-  greenFlagsJson            Json?
-  redFlagsJson              Json?
-  lastMessageExcerpt        String?
+  personaId                  String    @id
+  summary                    String
+  confidence                 Int
+  communicationStyle         String?
+  greenFlagsJson             Json?
+  redFlagsJson               Json?
+  lastMessageExcerpt         String?
   lastAnalyzedConversationId String?
   personaMemoryJson          Json?
   evidenceSnapshotAt         DateTime?
   relationshipNarrative      String?
   narrativeLanguage          String?
   narrativeUpdatedAt         DateTime?
-  createdAt                 DateTime @default(now())
-  updatedAt                 DateTime @updatedAt
-  persona                   Persona  @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+  persona                    Persona   @relation(fields: [personaId], references: [id], onDelete: Cascade)
 
   @@map("persona_insights")
 }
 
 model PersonaWhatsAppImport {
-  id                  String   @id @default(uuid())
-  personaId           String
-  originalFilename    String
-  byteSize            Int?
-  language            String   @default("en")
-  participantsJson    Json?
-  userParticipant     String?
-  personaParticipant  String?
-  contentHash         String?
-  evidenceJson        Json?
-  analysisJson        Json?
-  processedChunks     Int      @default(0)
-  totalChunks         Int      @default(0)
-  workerToken         String?
-  leaseUntil          DateTime?
-  contentType         String
-  storageObjectKey    String?
-  status              String   @default("queued")
-  attempts            Int      @default(0)
-  messageCount        Int?
-  startedAt           DateTime?
-  endedAt             DateTime?
-  derivedSummary      String?
-  errorCode           String?
-  nextAttemptAt       DateTime @default(now())
-  rawDeletedAt        DateTime?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-  persona             Persona  @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  id                 String    @id @default(uuid())
+  personaId          String
+  originalFilename   String
+  byteSize           Int?
+  language           String    @default("en")
+  participantsJson   Json?
+  userParticipant    String?
+  personaParticipant String?
+  contentHash        String?
+  evidenceJson       Json?
+  analysisJson       Json?
+  processedChunks    Int       @default(0)
+  totalChunks        Int       @default(0)
+  workerToken        String?
+  leaseUntil         DateTime?
+  contentType        String
+  storageObjectKey   String?
+  status             String    @default("queued")
+  attempts           Int       @default(0)
+  messageCount       Int?
+  startedAt          DateTime?
+  endedAt            DateTime?
+  derivedSummary     String?
+  errorCode          String?
+  nextAttemptAt      DateTime  @default(now())
+  rawDeletedAt       DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  persona            Persona   @relation(fields: [personaId], references: [id], onDelete: Cascade)
 
-  @@index([status, nextAttemptAt])
   @@unique([personaId, contentHash])
+  @@index([status, nextAttemptAt])
   @@index([personaId, createdAt])
   @@map("persona_whatsapp_imports")
 }
 
 model PersonaCharacterAnalysis {
-  personaId                 String                     @id
-  status                    String                     @default("in_progress")
-  scoringVersion            String                     @default("persona-character-v1")
-  answeredQuestionCount     Int                        @default(0)
-  completedQuestionCount    Int                        @default(0)
-  dimensionScoresJson       Json?
-  dimensionConfidencesJson  Json?
-  primaryTypeId             String?
-  primaryTypeScore          Float?
-  primaryTypeCoverage       Float?
-  secondaryTraitsJson       Json?
-  lastCalculatedAt          DateTime                   @default(now())
-  createdAt                 DateTime                   @default(now())
-  updatedAt                 DateTime                   @updatedAt
-  persona                   Persona                    @relation(fields: [personaId], references: [id], onDelete: Cascade)
-  answers                   PersonaCharacterAnswer[]
+  personaId                String                   @id
+  status                   String                   @default("in_progress")
+  scoringVersion           String                   @default("persona-character-v1")
+  answeredQuestionCount    Int                      @default(0)
+  completedQuestionCount   Int                      @default(0)
+  dimensionScoresJson      Json?
+  dimensionConfidencesJson Json?
+  primaryTypeId            String?
+  primaryTypeScore         Float?
+  primaryTypeCoverage      Float?
+  secondaryTraitsJson      Json?
+  lastCalculatedAt         DateTime                 @default(now())
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  persona                  Persona                  @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  answers                  PersonaCharacterAnswer[]
 
   @@map("persona_character_analyses")
 }
 
 model PersonaCharacterAnswer {
-  personaId     String
-  questionId    String
-  score         Int?
-  createdAt     DateTime                 @default(now())
-  updatedAt     DateTime                 @updatedAt
-  analysis      PersonaCharacterAnalysis @relation(fields: [personaId], references: [personaId], onDelete: Cascade)
+  personaId  String
+  questionId String
+  score      Int?
+  createdAt  DateTime                 @default(now())
+  updatedAt  DateTime                 @updatedAt
+  analysis   PersonaCharacterAnalysis @relation(fields: [personaId], references: [personaId], onDelete: Cascade)
 
   @@id([personaId, questionId])
   @@map("persona_character_answers")
@@ -494,13 +495,13 @@ model MemoryItem {
 }
 
 model PasswordResetToken {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   userId    String
-  tokenHash String   @unique
+  tokenHash String    @unique
   expiresAt DateTime
   usedAt    DateTime?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("password_reset_tokens")

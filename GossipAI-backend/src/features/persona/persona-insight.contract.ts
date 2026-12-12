@@ -50,6 +50,8 @@ export type PersonaInsightAgentPayload = {
     greenFlags: string;
     redFlags: string;
     relationshipNarrative: string;
+    voice: string;
+    pronouns: string;
   };
 };
 
@@ -129,6 +131,10 @@ export const buildPersonaInsightAgentPayload = (input: {
         "Persona Detail > Caution signals: 0-5 cautious observations or unanswered risks; never diagnose, label abuse, or state an assumption as fact.",
       relationshipNarrative:
         "Persona Detail and Relationship Analysis: one actionable, careful paragraph. Say what is known, what remains uncertain, and the lowest-pressure useful next step; maximum 2000 characters.",
+      voice:
+        "Every field is read by the person who created this persona. Address them directly in the informal second person singular of requestedLanguage (English 'you', Turkish 'sen', German 'du'; never Turkish 'siz' or German 'Sie') and keep that one voice in every field. Never call them 'the user'. Attribute what they reported, for example 'from what you shared'.",
+      pronouns:
+        "Never assume the persona's gender. Use a gender only when the supplied evidence states it; otherwise refer to the persona by name or with gender-neutral wording ('they' in English; in languages with gendered pronouns, rephrase around the name).",
     },
   };
 };
