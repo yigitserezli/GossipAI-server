@@ -57,7 +57,7 @@ export function LegalShell({
               className="h-7 w-7 rounded-[8px]"
               priority
             />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">Gossip AI</span>
+            <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] text-white">Gossip AI</span>
           </Link>
           <div className="flex items-center gap-3">
             {navExtra}

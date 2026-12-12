@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
-import { LANDING_LANGUAGES, TRANSLATIONS, type LandingLanguage } from "@/components/app/landing/content";
+import { TRANSLATIONS, type LandingLanguage } from "@/components/app/landing/content";
+import { readStoredLandingLanguage, storeLandingLanguage } from "@/components/app/landing/language-storage";
 import {
     LandingBackground,
     LandingCtaSection,
@@ -28,19 +29,12 @@ const publicPlanSchema = z.object({
 
 const publicPlansSchema = z.array(publicPlanSchema);
 
-const LANDING_LANGUAGE_STORAGE_KEY = "gossipai-landing-language";
-
 export function LandingPage({ slogans }: { slogans?: Record<string, SloganEntry> }) {
-    const [language, setLanguage] = useState<LandingLanguage>(() => {
-        if (typeof window === "undefined") return "en";
-        const stored = window.localStorage.getItem(LANDING_LANGUAGE_STORAGE_KEY);
-        if (!stored) return "en";
-        return (LANDING_LANGUAGES as readonly string[]).includes(stored) ? (stored as LandingLanguage) : "en";
-    });
+    const [language, setLanguage] = useState<LandingLanguage>(readStoredLandingLanguage);
 
     useEffect(() => {
         if (typeof window === "undefined") return;
-        window.localStorage.setItem(LANDING_LANGUAGE_STORAGE_KEY, language);
+        storeLandingLanguage(language);
     }, [language]);
 
     const copy = TRANSLATIONS[language] ?? TRANSLATIONS.en;

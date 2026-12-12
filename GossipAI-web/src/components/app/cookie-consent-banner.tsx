@@ -5,6 +5,12 @@ import { usePathname } from "next/navigation";
 import { Cookie, X } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { TRANSLATIONS } from "@/components/app/landing/content";
+import {
+  getServerLandingLanguage,
+  readStoredLandingLanguage,
+  subscribeToLandingLanguage,
+} from "@/components/app/landing/language-storage";
 
 const COOKIE_CONSENT_STORAGE_KEY = "gossipai-cookie-consent";
 const COOKIE_CONSENT_VALUE = "accepted-essential-v1";
@@ -39,6 +45,12 @@ export function CookieConsentBanner() {
     getCookieConsentSnapshot,
     () => COOKIE_CONSENT_VALUE,
   );
+  const language = useSyncExternalStore(
+    subscribeToLandingLanguage,
+    readStoredLandingLanguage,
+    getServerLandingLanguage,
+  );
+  const copy = TRANSLATIONS[language] ?? TRANSLATIONS.en;
   const pathname = usePathname();
   // The admin panel is staff-only; the visitor notice would cover its controls.
   const isVisible = consentValue !== COOKIE_CONSENT_VALUE && !pathname?.startsWith("/admin");
@@ -61,7 +73,8 @@ export function CookieConsentBanner() {
 
   return (
     <section
-      aria-label="Cookie notice"
+      lang={language}
+      aria-label={copy.cookieNotice.region}
       className="fixed inset-x-0 bottom-0 z-[80] px-4 pb-4 sm:px-6 sm:pb-6"
     >
       <div className="mx-auto flex max-w-4xl flex-col gap-4 rounded-[24px] bg-[rgba(20,17,24,0.92)] p-5 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10 ring-inset backdrop-blur-xl md:flex-row md:items-center md:justify-between">
@@ -70,14 +83,12 @@ export function CookieConsentBanner() {
             <Cookie className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Cookie ve cihaz depolama bildirimi</h2>
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{copy.cookieNotice.title}</h2>
             <p className="max-w-3xl text-[13px] leading-[1.55] text-[#a99dbb]">
-              GossipAI sadece gerekli ve işlevsel depolama kullanır: oturum güvenliği, dil tercihi,
-              destek/admin arayüzü durumu ve bu bildirimi kabul ettiğini hatırlama. Reklam cookie&apos;si,
-              üçüncü taraf pikseli veya siteler arası takip kullanmıyoruz.
+              {copy.cookieNotice.body}
             </p>
             <Link href="/cookies" className="inline-flex text-[13px] font-semibold text-[#c792ff] hover:text-white">
-              Cookie Policy
+              {copy.footerCookies}
             </Link>
           </div>
         </div>
@@ -89,7 +100,7 @@ export function CookieConsentBanner() {
             className="h-10 rounded-full border-0 bg-white/[0.08] px-5 text-white ring-1 ring-white/10 ring-inset hover:bg-white/[0.14] hover:text-white"
             onClick={acceptConsent}
           >
-            Anladım
+            {copy.cookieNotice.accept}
           </Button>
           <Button
             type="button"
@@ -97,7 +108,7 @@ export function CookieConsentBanner() {
             variant="ghost"
             className="rounded-full text-[#a99dbb] hover:bg-white/[0.08] hover:text-white"
             onClick={acceptConsent}
-            aria-label="Close cookie notice"
+            aria-label={copy.cookieNotice.close}
           >
             <X className="h-4 w-4" />
           </Button>

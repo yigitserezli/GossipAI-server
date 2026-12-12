@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { STORE_LINKS, isStoreLinkLive } from "@/config/store-links";
 import type { LandingCopy } from "@/components/app/landing/content";
@@ -28,7 +27,7 @@ export function LandingFooter({ copy, sectionHrefPrefix = "" }: { copy: LandingC
               height={28}
               className="h-7 w-7 rounded-[8px]"
             />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">Gossip AI</span>
+            <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] text-white">Gossip AI</span>
           </Link>
           <p className="mt-4 max-w-[30ch] text-[14px] leading-[1.6] text-(--g-text-2)">{copy.missionDescription}</p>
         </div>
@@ -63,22 +62,25 @@ export function LandingFooter({ copy, sectionHrefPrefix = "" }: { copy: LandingC
           <li><Link href="/data-deletion" className={linkClass}>Data deletion</Link></li>
         </FooterColumn>
       </div>
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3 border-t border-(--g-hairline) px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p className="text-[13px] text-(--g-text-3)">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-8 gap-y-4 border-t border-(--g-hairline) px-5 py-6 text-[13px] text-(--g-text-3) sm:px-8">
+        <p>
           © {new Date().getFullYear()} Gossip AI. {copy.footerRights}
         </p>
         <a
           href="https://otters.studio"
           target="_blank"
           rel="noopener noreferrer"
-          className="gai-made-by inline-flex items-center gap-1.5 self-start rounded-md text-[13px] text-(--g-text-3) transition-colors duration-200 hover:text-(--g-text-2) focus-visible:text-(--g-text-2) sm:self-auto"
+          className="gai-footer-maker inline-flex items-center gap-2.5 rounded-md"
         >
           <span>Made by</span>
-          <span className="gai-otter" aria-hidden="true">
-            🦦
-          </span>
-          <span className="gai-made-by-name font-semibold">Otters</span>
-          <ArrowUpRight className="gai-made-by-arrow h-3.5 w-3.5" aria-hidden="true" />
+          <Image
+            src="/brand/otters-logo-light.svg"
+            alt="Otters Studio"
+            width={340}
+            height={107}
+            unoptimized
+            className="h-6 w-auto"
+          />
         </a>
       </div>
     </footer>

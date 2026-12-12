@@ -88,6 +88,14 @@ export type LandingCopy = {
   footerCookies: string;
   footerRefund: string;
   footerRights: string;
+  /** The site-wide cookie and storage notice. */
+  cookieNotice: {
+    region: string;
+    title: string;
+    body: string;
+    accept: string;
+    close: string;
+  };
   /** The illustrative exchange in the hero's chat preview. */
   demo: {
     caption: string;

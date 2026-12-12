@@ -8,11 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  LANDING_LANGUAGES,
-  TRANSLATIONS,
-  type LandingLanguage,
-} from "@/components/app/landing/content";
+import { TRANSLATIONS, type LandingLanguage } from "@/components/app/landing/content";
+import { readStoredLandingLanguage, storeLandingLanguage } from "@/components/app/landing/language-storage";
 import { LandingBackground, LandingFooter, LandingNavbar } from "@/components/app/landing/sections";
 import { SUPPORT_TRANSLATIONS } from "@/components/app/support-translations";
 import { useApiMutation } from "@/lib/query/hooks";
@@ -29,18 +26,11 @@ const ticketResponseSchema = z.object({
   createdAt: z.string(),
 });
 
-const LANDING_LANGUAGE_STORAGE_KEY = "gossipai-landing-language";
 type SupportCategoryValue = "account" | "billing" | "bug" | "feedback" | "general";
 
 export function SupportPageClient() {
   const user = useAuthStore((state) => state.user);
-  const [language, setLanguage] = useState<LandingLanguage>(() => {
-    if (typeof window === "undefined") return "en";
-    const stored = window.localStorage.getItem(LANDING_LANGUAGE_STORAGE_KEY);
-    return stored && (LANDING_LANGUAGES as readonly string[]).includes(stored)
-      ? (stored as LandingLanguage)
-      : "en";
-  });
+  const [language, setLanguage] = useState<LandingLanguage>(readStoredLandingLanguage);
   const [contactName, setContactName] = useState(user?.name ?? "");
   const [contactEmail, setContactEmail] = useState(user?.email ?? "");
   const [category, setCategory] = useState<SupportCategoryValue>("general");
@@ -52,7 +42,7 @@ export function SupportPageClient() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.localStorage.setItem(LANDING_LANGUAGE_STORAGE_KEY, language);
+    storeLandingLanguage(language);
   }, [language]);
 
   const ticketMutation = useApiMutation({
