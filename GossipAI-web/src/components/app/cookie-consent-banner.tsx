@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Cookie, X } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,9 @@ export function CookieConsentBanner() {
     getCookieConsentSnapshot,
     () => COOKIE_CONSENT_VALUE,
   );
-  const isVisible = consentValue !== COOKIE_CONSENT_VALUE;
+  const pathname = usePathname();
+  // The admin panel is staff-only; the visitor notice would cover its controls.
+  const isVisible = consentValue !== COOKIE_CONSENT_VALUE && !pathname?.startsWith("/admin");
 
   const acceptConsent = () => {
     inMemoryConsentValue = COOKIE_CONSENT_VALUE;

@@ -345,3 +345,166 @@ body {
     @apply font-sans;
   }
 }
+
+/*
+ * Admin panel theme. Mirrors the GossipAI app: a near-black ground lit by one
+ * purple light from the top, hairline borders, quiet fills, system type.
+ * AdminGate puts `admin-theme dark` on <html> while it is mounted, so portalled
+ * sheets, dialogs and toasts inherit it; nothing else on the site changes.
+ */
+html.admin-theme {
+  color-scheme: dark;
+  --admin-ground: #0a0a0a;
+  --admin-light: rgba(169, 80, 249, 0.16);
+  --admin-hairline: rgba(255, 255, 255, 0.07);
+  --admin-fill: rgba(255, 255, 255, 0.025);
+  --admin-fill-hover: rgba(255, 255, 255, 0.045);
+  --admin-fill-active: rgba(169, 80, 249, 0.14);
+  --admin-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --admin-success: #5ee3a1;
+  --admin-warning: #f6c25b;
+  --admin-danger: #ff7a88;
+  --admin-info: #c38eff;
+
+  --background: #0a0a0a;
+  --foreground: #f4f2f7;
+  --card: #111013;
+  --card-foreground: #f4f2f7;
+  --popover: #121115;
+  --popover-foreground: #f4f2f7;
+  --primary: #a950f9;
+  --primary-foreground: #ffffff;
+  --secondary: #1a181e;
+  --secondary-foreground: #f4f2f7;
+  --muted: #17151a;
+  --muted-foreground: #a19ba9;
+  --accent: #1c1a21;
+  --accent-foreground: #f4f2f7;
+  --destructive: #ff6b7a;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.1);
+  --ring: rgba(195, 142, 255, 0.55);
+  --radius: 0.875rem;
+}
+
+html.admin-theme,
+html.admin-theme body {
+  background-color: var(--admin-ground);
+}
+
+html.admin-theme body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "tnum" 0;
+  caret-color: #c38eff;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.admin-theme ::selection {
+  background: rgba(169, 80, 249, 0.38);
+  color: #ffffff;
+}
+
+html.admin-theme * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+html.admin-theme :focus-visible {
+  outline: 2px solid rgba(195, 142, 255, 0.7);
+  outline-offset: 2px;
+}
+
+.admin-light {
+  background-image: radial-gradient(70% 55% at 50% -12%, var(--admin-light), transparent 72%);
+  background-attachment: fixed;
+}
+
+.admin-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shimmer {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 100%);
+  background-size: 200% 100%;
+  animation: admin-shimmer 1.4s var(--admin-ease) infinite;
+}
+
+.admin-enter {
+  animation: admin-enter 360ms var(--admin-ease) both;
+}
+
+.admin-enter-side {
+  animation: admin-enter-side 300ms var(--admin-ease) both;
+}
+
+.admin-shake {
+  animation: admin-shake 380ms var(--admin-ease);
+}
+
+.admin-pulse {
+  animation: admin-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes admin-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes admin-enter {
+  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes admin-enter-side {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes admin-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes admin-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shimmer,
+  .admin-enter,
+  .admin-enter-side,
+  .admin-shake,
+  .admin-pulse {
+    animation: none;
+  }
+  html.admin-theme * {
+    transition-duration: 0ms !important;
+  }
+}
+
+html.admin-theme [data-slot="button"][data-variant="default"] {
+  box-shadow: 0 8px 24px -12px rgba(169, 80, 249, 0.8);
+}
+
+html.admin-theme [data-slot="button"][data-variant="default"]:hover:not(:disabled) {
+  background-color: #b467fa;
+}
+
+html.admin-theme [data-slot="button"] {
+  transition: background-color 160ms var(--admin-ease), color 160ms var(--admin-ease), transform 120ms var(--admin-ease), box-shadow 200ms var(--admin-ease);
+}
+
+html.admin-theme [data-slot="button"]:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Dialog and sheet titles use the admin's system face, not the site's editorial display font. */
+html.admin-theme .font-heading {
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}

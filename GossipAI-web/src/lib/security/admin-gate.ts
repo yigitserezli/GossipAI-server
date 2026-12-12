@@ -36,6 +36,15 @@ export const unlockAdminInSession = (passcode: string) => {
   window.sessionStorage.setItem(ADMIN_PASSCODE_SESSION_KEY, normalized);
 };
 
+export const lockAdminInSession = () => {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  window.sessionStorage.removeItem(ADMIN_PASSCODE_SESSION_KEY);
+};
+
 export const getAdminPasscodeFromSession = () => {
   if (typeof window === "undefined") {
     return null;

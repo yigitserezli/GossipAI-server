@@ -8,7 +8,7 @@ import {
   LEGAL_CONTACT_EMAIL,
 } from "@/components/app/legal/legal-config";
 
-const LAST_UPDATED = "May 6, 2026";
+const LAST_UPDATED = "December 12, 2026";
 
 export function TermsPageClient() {
   return (
@@ -65,20 +65,31 @@ export function TermsPageClient() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Intellectual Property">
+      <LegalSection title="7. Optional Model Training">
+        <p>
+          You may choose to let the GossipAI team review the messages you write in the app, and the AI replies you
+          receive, from the time you give this permission, and use them to train and improve AI models. This permission
+          is optional, off by default, and not required to use the Service. Chats imported from WhatsApp are never
+          included. You can withdraw it at any time in Settings; data already used to train a model cannot be removed
+          from that model. Details are in our{" "}
+          <Link href="/privacy" className="text-(--dt-primary) hover:underline">Privacy Policy</Link>.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="8. Intellectual Property">
         <p>
           The Service and its original content (excluding user-submitted content) are and will remain the exclusive
           property of {LEGAL_COMPANY}. You are granted a limited, non-exclusive, non-transferable licence to use the Service.
         </p>
       </LegalSection>
 
-      <LegalSection title="8. Privacy">
+      <LegalSection title="9. Privacy">
         <p>
           Your use of the Service is also governed by our <Link href="/privacy" className="text-(--dt-primary) hover:underline">Privacy Policy</Link>.
         </p>
       </LegalSection>
 
-      <LegalSection title="9. Payments & Subscriptions">
+      <LegalSection title="10. Payments & Subscriptions">
         <p>
           Certain features may require paid subscriptions or in-app purchases. Subscription status and receipt handling
           may be managed through RevenueCat, while billing is processed by Apple App Store or Google Play according to
@@ -90,32 +101,32 @@ export function TermsPageClient() {
         </p>
       </LegalSection>
 
-      <LegalSection title="10. Termination">
+      <LegalSection title="11. Termination">
         <p>
           We may suspend or terminate your access at any time for Terms violations. Contact: <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="text-(--dt-primary) hover:underline">{LEGAL_CONTACT_EMAIL}</a>.
         </p>
       </LegalSection>
 
-      <LegalSection title="11. Disclaimer of Warranties">
+      <LegalSection title="12. Disclaimer of Warranties">
         <p>
           THE SERVICE IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND.
         </p>
       </LegalSection>
 
-      <LegalSection title="12. Limitation of Liability">
+      <LegalSection title="13. Limitation of Liability">
         <p>
           TO THE MAXIMUM EXTENT PERMITTED BY LAW, {LEGAL_COMPANY.toUpperCase()} SHALL NOT BE LIABLE FOR INDIRECT,
           INCIDENTAL, OR CONSEQUENTIAL DAMAGES.
         </p>
       </LegalSection>
 
-      <LegalSection title="13. Governing Law">
+      <LegalSection title="14. Governing Law">
         <p>
           These Terms are governed by applicable European Union and local laws where {LEGAL_COMPANY} operates.
         </p>
       </LegalSection>
 
-      <LegalSection title="14. Changes to These Terms">
+      <LegalSection title="15. Changes to These Terms">
         <p>
           We may update these Terms or the Service from time to time. When changes are material, we may provide notice
           through the app, website, or other reasonable means. Continued usage after the effective date means
@@ -123,7 +134,7 @@ export function TermsPageClient() {
         </p>
       </LegalSection>
 
-      <LegalSection title="15. Contact Us">
+      <LegalSection title="16. Contact Us">
         <p>
           For questions about these Terms, contact <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="text-(--dt-primary) hover:underline">{LEGAL_CONTACT_EMAIL}</a>.
         </p>
