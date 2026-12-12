@@ -108,8 +108,11 @@ const validateAvatarInput = (userId: string, input: CreatePersonaInput | UpdateP
 const premiumAvatarError = () =>
   new AppError("Premium membership is required for character avatars.", 403, undefined, "PREMIUM_MODE_REQUIRED", true);
 
+/** Character avatars everyone can pick; every other character needs premium. Mirrors the app's avatar catalog. */
+export const FREE_AVATAR_PRESETS: ReadonlySet<string> = new Set(["felix", "vera", "cleo", "dante", "grim"]);
+
 const assertCanUseAvatarPreset = async (userId: string, input: CreatePersonaInput | UpdatePersonaInput) => {
-  if (!input.avatarPreset) return;
+  if (!input.avatarPreset || FREE_AVATAR_PRESETS.has(input.avatarPreset)) return;
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true } });
   if (user?.plan !== SubscriptionPlan.premium) throw premiumAvatarError();
 };

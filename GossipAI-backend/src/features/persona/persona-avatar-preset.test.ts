@@ -41,10 +41,10 @@ test("the avatar preset key is validated", async () => {
   assert.equal(updatePersonaSchema.safeParse({ avatarPreset: "x".repeat(33) }).success, false);
 });
 
-test("a basic member cannot pick a character avatar", async (t) => {
+test("a basic member cannot pick a premium character avatar", async (t) => {
   const { personaService, updatePersonaSchema, update } = await setup(t, "basic");
   await assert.rejects(
-    personaService.update("owner", "persona", updatePersonaSchema.parse({ avatarPreset: "avatar-01" })),
+    personaService.update("owner", "persona", updatePersonaSchema.parse({ avatarPreset: "lilith" })),
     (error: any) => error.code === "PREMIUM_MODE_REQUIRED" && error.statusCode === 403,
   );
   assert.equal(update.mock.calls.length, 0);
@@ -53,15 +53,24 @@ test("a basic member cannot pick a character avatar", async (t) => {
   assert.equal(update.mock.calls.length, 1);
 });
 
+test("a basic member can pick a free character avatar", async (t) => {
+  const { personaService, updatePersonaSchema, update } = await setup(t, "basic");
+  for (const key of ["felix", "vera", "cleo", "dante", "grim"]) {
+    const picked = await personaService.update("owner", "persona", updatePersonaSchema.parse({ avatarPreset: key }));
+    assert.equal(picked.avatarPreset, key);
+  }
+  assert.equal(update.mock.calls.length, 5);
+});
+
 test("a character replaces the photo, and a new photo replaces the character", async (t) => {
   const { personaService, updatePersonaSchema, update, removed } = await setup(t, "premium", persona({ avatarObjectKey: "owner/old.jpg" }));
-  const picked = await personaService.update("owner", "persona", updatePersonaSchema.parse({ avatarPreset: "avatar-03" }));
-  assert.equal(picked.avatarPreset, "avatar-03");
+  const picked = await personaService.update("owner", "persona", updatePersonaSchema.parse({ avatarPreset: "ruby" }));
+  assert.equal(picked.avatarPreset, "ruby");
   assert.equal(picked.avatarUrl, null);
-  assert.deepEqual(update.mock.calls[0].arguments[0].data, { avatarPreset: "avatar-03", avatarUrl: null, avatarObjectKey: null });
+  assert.deepEqual(update.mock.calls[0].arguments[0].data, { avatarPreset: "ruby", avatarUrl: null, avatarObjectKey: null });
   assert.deepEqual(removed.mock.calls[0].arguments, ["owner/old.jpg"]);
 
-  const photo = await personaService.update("owner", "persona", updatePersonaSchema.parse({ avatarObjectKey: "owner/new.jpg", avatarPreset: "avatar-03" }));
+  const photo = await personaService.update("owner", "persona", updatePersonaSchema.parse({ avatarObjectKey: "owner/new.jpg", avatarPreset: "ruby" }));
   assert.equal(photo.avatarPreset, null);
   assert.equal(photo.avatarUrl, "https://avatars.test/owner/new.jpg");
 });
