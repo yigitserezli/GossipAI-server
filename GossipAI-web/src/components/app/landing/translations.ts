@@ -110,6 +110,13 @@ export const TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
     footerCookies: "Çerez Politikası",
     footerRefund: "İade Politikası",
     footerRights: "Tüm hakları saklıdır.",
+    cookieNotice: {
+      region: "Çerez bildirimi",
+      title: "Çerez ve cihaz depolama bildirimi",
+      body: "Gossip AI yalnızca gerekli ve işlevsel depolama kullanır: oturum güvenliği, dil tercihin, destek ve yönetim ekranlarının durumu ve bu bildirimi gördüğünü hatırlamak. Reklam çerezi, üçüncü taraf pikseli ya da siteler arası takip kullanmıyoruz.",
+      accept: "Anladım",
+      close: "Çerez bildirimini kapat",
+    },
     demo: {
       caption: "Gossip AI sohbet ekranından örnek bir cevap",
       name: "Deniz",
@@ -229,6 +236,13 @@ export const TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
     footerCookies: "Cookie Policy",
     footerRefund: "Refund Policy",
     footerRights: "All rights reserved.",
+    cookieNotice: {
+      region: "Cookie notice",
+      title: "Cookies and device storage",
+      body: "Gossip AI only uses necessary, functional storage: session security, your language choice, the state of the support and admin screens, and remembering that you've seen this notice. We don't use advertising cookies, third-party pixels or cross-site tracking.",
+      accept: "Got it",
+      close: "Close cookie notice",
+    },
     demo: {
       caption: "An example reply from the Gossip AI chat screen",
       name: "Alex",
@@ -348,6 +362,13 @@ export const TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
     footerCookies: "Cookie-Richtlinie",
     footerRefund: "Rückerstattung",
     footerRights: "Alle Rechte vorbehalten.",
+    cookieNotice: {
+      region: "Cookie-Hinweis",
+      title: "Cookies und Gerätespeicher",
+      body: "Gossip AI nutzt nur notwendigen, funktionalen Speicher: Sitzungssicherheit, deine Sprachwahl, den Zustand der Support- und Admin-Ansichten und dass du diesen Hinweis schon gesehen hast. Wir verwenden keine Werbe-Cookies, keine Drittanbieter-Pixel und kein seitenübergreifendes Tracking.",
+      accept: "Verstanden",
+      close: "Cookie-Hinweis schließen",
+    },
     demo: {
       caption: "Eine Beispielantwort aus dem Chat von Gossip AI",
       name: "Jonas",
@@ -467,6 +488,13 @@ export const TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
     footerCookies: "Politique relative aux cookies",
     footerRefund: "Politique de remboursement",
     footerRights: "Tous droits réservés.",
+    cookieNotice: {
+      region: "Avis sur les cookies",
+      title: "Cookies et stockage sur l'appareil",
+      body: "Gossip AI utilise uniquement un stockage nécessaire et fonctionnel : sécurité de session, ton choix de langue, état des écrans d'assistance et d'administration, et le fait que tu as déjà vu cet avis. Nous n'utilisons ni cookies publicitaires, ni pixels tiers, ni suivi intersites.",
+      accept: "Compris",
+      close: "Fermer l'avis sur les cookies",
+    },
     demo: {
       caption: "Un exemple de réponse dans le chat de Gossip AI",
       name: "Camille",
@@ -586,6 +614,13 @@ export const TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
     footerCookies: "Informativa sui cookie",
     footerRefund: "Politica di rimborso",
     footerRights: "Tutti i diritti riservati.",
+    cookieNotice: {
+      region: "Avviso sui cookie",
+      title: "Cookie e archiviazione sul dispositivo",
+      body: "Gossip AI usa solo archiviazione necessaria e funzionale: sicurezza della sessione, la lingua che hai scelto, lo stato delle schermate di supporto e amministrazione e il fatto che hai già visto questo avviso. Non usiamo cookie pubblicitari, pixel di terze parti né tracciamento tra siti.",
+      accept: "Ho capito",
+      close: "Chiudi l'avviso sui cookie",
+    },
     demo: {
       caption: "Un esempio di risposta dalla chat di Gossip AI",
       name: "Giulia",
@@ -700,11 +735,18 @@ export const TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
     ctaDescription:
       "Descarga Gossip AI, crea un perfil y haz tu primera pregunta. Empieza con el plan Basic gratis y pásate a Premium solo si necesitas más.",
     ctaBullets: ["Plan Basic gratis", "iOS y Android", "Procesamiento con IA solo con tu consentimiento"],
-    footerPrivacy: "Politica de privacidad",
-    footerTerms: "Terminos de servicio",
-    footerCookies: "Politica de cookies",
-    footerRefund: "Politica de reembolsos",
+    footerPrivacy: "Política de privacidad",
+    footerTerms: "Términos de servicio",
+    footerCookies: "Política de cookies",
+    footerRefund: "Política de reembolsos",
     footerRights: "Todos los derechos reservados.",
+    cookieNotice: {
+      region: "Aviso de cookies",
+      title: "Cookies y almacenamiento en el dispositivo",
+      body: "Gossip AI solo usa almacenamiento necesario y funcional: seguridad de la sesión, el idioma que eliges, el estado de las pantallas de soporte y administración, y recordar que ya has visto este aviso. No usamos cookies publicitarias, píxeles de terceros ni seguimiento entre sitios.",
+      accept: "Entendido",
+      close: "Cerrar el aviso de cookies",
+    },
     demo: {
       caption: "Un ejemplo de respuesta del chat de Gossip AI",
       name: "Lucía",
