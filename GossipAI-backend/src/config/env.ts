@@ -35,7 +35,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   OPENAI_API_KEY: z.string().min(1),
   OPENAI_MODEL: z.string().min(1).default("gpt-4o-mini"),
-  OPENAI_AGENT_MODEL: z.string().min(1).default("gpt-4o-mini"),
+  // The chat agent is tuned for a reasoning model; never fall back to a small one.
+  OPENAI_AGENT_MODEL: z.preprocess((value) => (typeof value === "string" && value.trim() ? value.trim() : undefined), z.string().default("gpt-5.2")),
   OPENAI_PERSONA_AGENT_ID: optionalTrimmedString,
   OPENAI_ASSISTANT_ID: optionalTrimmedString,
   OPENAI_WORKFLOW_ID: optionalTrimmedString,
