@@ -121,12 +121,12 @@ export function AdminGate() {
     <div className="admin-light relative flex min-h-dvh items-center justify-center px-6 text-foreground">
       <div className="admin-enter flex w-full max-w-[380px] flex-col items-center text-center">
         <Image
-          src="/AppIcons/Assets.xcassets/AppIcon.appiconset/180.png"
+          src="/brand/gossip-ai-mark.png"
           alt=""
           width={56}
           height={56}
           priority
-          className="rounded-[15px] shadow-[0_12px_40px_rgba(169,80,249,0.28)]"
+          className="drop-shadow-[0_10px_28px_rgba(169,80,249,0.35)]"
         />
         <h1 className="mt-7 text-[28px] leading-tight font-semibold tracking-[-0.025em]">Yönetim paneli</h1>
         <p className="mt-2 text-[15px] text-muted-foreground">Devam etmek için 6 haneli PIN&apos;ini gir.</p>

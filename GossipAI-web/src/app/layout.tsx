@@ -76,7 +76,7 @@ const STRUCTURED_DATA = {
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/AppIcons/Assets.xcassets/AppIcon.appiconset/512.png`,
+      logo: `${SITE_URL}/brand/gossip-ai-mark-512.png`,
       sameAs: [APP_STORE_URL],
     },
     {

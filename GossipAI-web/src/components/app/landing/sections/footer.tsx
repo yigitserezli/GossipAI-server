@@ -21,11 +21,11 @@ export function LandingFooter({ copy, sectionHrefPrefix = "" }: { copy: LandingC
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg">
             <Image
-              src="/AppIcons/Assets.xcassets/AppIcon.appiconset/60.png"
+              src="/brand/gossip-ai-mark.png"
               alt=""
               width={28}
               height={28}
-              className="h-7 w-7 rounded-[8px]"
+              className="h-7 w-7"
             />
             <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] text-white">Gossip AI</span>
           </Link>

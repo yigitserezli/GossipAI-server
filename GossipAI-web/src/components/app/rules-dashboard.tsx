@@ -76,11 +76,10 @@ export function RulesDashboard({ onLock }: { onLock?: () => void }) {
       <aside className="flex shrink-0 flex-col gap-6 border-b border-[var(--admin-hairline)] px-4 py-5 lg:sticky lg:top-0 lg:h-dvh lg:w-[256px] lg:border-r lg:border-b-0 lg:py-6">
         <div className="flex items-center gap-3 px-2">
           <Image
-            src="/AppIcons/Assets.xcassets/AppIcon.appiconset/180.png"
+            src="/brand/gossip-ai-mark.png"
             alt=""
             width={32}
             height={32}
-            className="rounded-[9px]"
           />
           <div className="leading-tight">
             <p className="text-[15px] font-semibold tracking-[-0.01em]">GossipAI</p>
