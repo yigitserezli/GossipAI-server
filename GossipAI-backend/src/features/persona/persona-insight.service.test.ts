@@ -88,3 +88,65 @@ test("chat prompt carries current chat memory and attributed conclusions from ot
   assert.ok(prompt.includes(input.content));
   assert.match(prompt, /Derived prior reports, not new observations/);
 });
+
+test("a refresh with nothing new returns the saved insight without running the agent or using quota", async (t) => {
+  const { prisma } = await import("../../lib/prisma");
+  const { aiConsentService } = await import("../auth/ai-consent.service");
+  const { subscriptionService } = await import("../subscription/subscription.service");
+  const { personaInsightService, personaInsightInference, resetBackgroundRefreshSlots } = await import("./persona-insight.service");
+  const { personaInsightRepository } = await import("./persona-insight.repository");
+  t.after(() => { mock.restoreAll(); resetBackgroundRefreshSlots(); });
+  const snapshot = new Date("2026-12-01T10:00:00Z");
+  const saved = { personaId: "persona", summary: "Kayıtlı okuma", confidence: 40, communicationStyle: null, greenFlagsJson: ["a"], redFlagsJson: [], lastMessageExcerpt: null, lastAnalyzedConversationId: null, personaMemoryJson: null, evidenceSnapshotAt: snapshot, relationshipNarrative: "Anlatı", narrativeLanguage: "tr", narrativeUpdatedAt: snapshot, createdAt: snapshot, updatedAt: new Date("2026-12-01T10:00:20Z"), persona: { updatedAt: new Date("2026-12-01T09:00:00Z") } };
+  mock.method(aiConsentService, "requireActive", async () => undefined);
+  stub(t, prisma.persona, "findFirst", async () => ({ name: "Deniz", relationshipType: "crush", insight: { personaId: "persona" } }));
+  stub(t, prisma.personaInsight, "findUnique", async () => saved);
+  const importLookup = stub(t, prisma.personaWhatsAppImport, "findFirst", async () => null);
+  const analysisLookup = stub(t, prisma.personaCharacterAnalysis, "findFirst", async () => null);
+  const conversationLookup = stub(t, prisma.conversation, "findFirst", async () => null);
+  const quota = mock.method(subscriptionService, "assertDailyQuotaRemaining", async () => undefined);
+  const inference = mock.method(personaInsightInference, "run", async () => { throw new Error("agent must not run"); });
+  const save = stub(t, personaInsightRepository, "save", async () => { throw new Error("must not save"); });
+
+  const result = await personaInsightService.refresh("owner", "persona", undefined, "tr", undefined, "require", { skipIfUnchanged: true });
+  assert.equal(result.unchanged, true);
+  assert.equal(result.summary, "Kayıtlı okuma");
+  assert.deepEqual(result.greenFlags, ["a"]);
+  assert.equal(inference.mock.calls.length, 0);
+  assert.equal(quota.mock.calls.length, 0);
+  assert.equal(save.mock.calls.length, 0);
+  // Imports are merged in the save's transaction, so they compare with the save time.
+  assert.deepEqual(importLookup.mock.calls[0].arguments[0].where.endedAt, { gt: saved.updatedAt });
+  assert.deepEqual(analysisLookup.mock.calls[0].arguments[0].where.updatedAt, { gt: snapshot });
+  assert.deepEqual(conversationLookup.mock.calls[0].arguments[0].where.OR, [{ updatedAt: { gt: snapshot } }, { state: { is: { updatedAt: { gt: snapshot } } } }]);
+
+  // Each changed source sends the refresh on to the agent (which fails here on purpose).
+  const changes: Array<[string, () => void]> = [
+    ["another language", () => undefined],
+    ["persona edited", () => { saved.persona.updatedAt = new Date("2026-12-01T11:00:00Z"); }],
+    ["import completed", () => importLookup.mock.mockImplementation(async () => ({ id: "import" }))],
+    ["character analysis", () => analysisLookup.mock.mockImplementation(async () => ({ personaId: "persona" }))],
+    ["chat memory", () => conversationLookup.mock.mockImplementation(async () => ({ id: "chat" }))],
+  ];
+  for (const [label, change] of changes) {
+    saved.persona.updatedAt = new Date("2026-12-01T09:00:00Z");
+    importLookup.mock.mockImplementation(async () => null);
+    analysisLookup.mock.mockImplementation(async () => null);
+    conversationLookup.mock.mockImplementation(async () => null);
+    change();
+    const language = label === "another language" ? "en" : "tr";
+    stub(t, prisma.personaWhatsAppImport, "findMany", async () => []);
+    stub(t, prisma.personaCharacterAnalysis, "findUnique", async () => null);
+    const { personaMemoryService } = await import("./persona-memory.service");
+    mock.method(personaMemoryService, "list", async () => []);
+    resetBackgroundRefreshSlots();
+    await assert.rejects(personaInsightService.refresh("owner", "persona", undefined, language, undefined, "require", { skipIfUnchanged: true }), /agent must not run/, label);
+  }
+
+  // Without the option (chat turns, imports, the relationship analysis) nothing is skipped.
+  saved.persona.updatedAt = new Date("2026-12-01T09:00:00Z");
+  conversationLookup.mock.mockImplementation(async () => null);
+  analysisLookup.mock.mockImplementation(async () => null);
+  importLookup.mock.mockImplementation(async () => null);
+  await assert.rejects(personaInsightService.refresh("owner", "persona", undefined, "tr", undefined, "require"), /agent must not run/);
+});

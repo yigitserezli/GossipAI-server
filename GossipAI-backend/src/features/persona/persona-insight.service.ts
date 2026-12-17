@@ -37,12 +37,37 @@ export const takeBackgroundRefreshSlot = (userId: string, now = Date.now()) => {
 };
 export const resetBackgroundRefreshSlots = () => backgroundRefreshes.clear();
 
+type SavedInsight = NonNullable<Awaited<ReturnType<typeof personaInsightRepository.findUnchanged>>>;
+
+const toInsightResponse = (insight: Omit<SavedInsight, "persona">) => ({
+  personaMemory: insight.personaMemoryJson,
+  summary: insight.summary,
+  confidence: insight.confidence,
+  communicationStyle: insight.communicationStyle,
+  greenFlags: Array.isArray(insight.greenFlagsJson) ? insight.greenFlagsJson : [],
+  redFlags: Array.isArray(insight.redFlagsJson) ? insight.redFlagsJson : [],
+  lastMessageExcerpt: insight.lastMessageExcerpt,
+  lastAnalyzedConversationId: insight.lastAnalyzedConversationId,
+  relationshipNarrative: insight.relationshipNarrative,
+  narrativeLanguage: insight.narrativeLanguage,
+  narrativeUpdatedAt: insight.narrativeUpdatedAt?.toISOString() ?? null,
+  updatedAt: insight.updatedAt.toISOString(),
+});
+
 export const personaInsightService = {
-  async refresh(userId: string, personaId: string, requestedConversationId?: string, language = "en", importJob?: { id: string; workerToken: string }, usage?: InsightUsagePolicy) {
+  /**
+   * skipIfUnchanged: when nothing the insight reads has changed since it was made, return
+   * it with `unchanged: true` instead of running the agent (no quota is used).
+   */
+  async refresh(userId: string, personaId: string, requestedConversationId?: string, language = "en", importJob?: { id: string; workerToken: string }, usage?: InsightUsagePolicy, options?: { skipIfUnchanged?: boolean }) {
     const snapshotAt = new Date();
     await aiConsentService.requireActive(userId);
     const persona = await prisma.persona.findFirst({ where: { id: personaId, userId }, include: { insight: { select: { personaId: true } } } });
     if (!persona) throw new AppError("Persona not found.", 404, undefined, "PERSONA_NOT_FOUND", true);
+    if (options?.skipIfUnchanged && !requestedConversationId && !importJob && persona.insight) {
+      const unchanged = await personaInsightRepository.findUnchanged(personaId, language);
+      if (unchanged) return { ...toInsightResponse(unchanged), unchanged: true };
+    }
 
     const conversation = requestedConversationId
       ? await prisma.conversation.findFirst({
@@ -92,7 +117,7 @@ export const personaInsightService = {
     const reservation = usage === "reserve" ? await subscriptionService.reserveDailyUsage(userId) : null;
     try {
       const config = { apiKey: env.OPENAI_API_KEY, agentId: env.OPENAI_PERSONA_AGENT_ID };
-      return await this.runAndSave({ config, userId, personaId, language, snapshotAt, payload, records, imports, conversationId: conversation?.id ?? null, latestMessage, importJob });
+      return { ...(await this.runAndSave({ config, userId, personaId, language, snapshotAt, payload, records, imports, conversationId: conversation?.id ?? null, latestMessage, importJob })), unchanged: false };
     } catch (error) {
       if (reservation) await subscriptionService.releaseDailyUsage(userId, reservation.date).catch(() => undefined);
       throw error;
@@ -131,19 +156,6 @@ export const personaInsightService = {
     const insight = await personaInsightRepository.save({ userId, personaId, language, snapshotAt, output,
       latestMessage, conversationId, sourceImportIds: imports.map((item) => item.id), importJob });
 
-    return {
-      personaMemory: insight.personaMemoryJson,
-      summary: insight.summary,
-      confidence: insight.confidence,
-      communicationStyle: insight.communicationStyle,
-      greenFlags: Array.isArray(insight.greenFlagsJson) ? insight.greenFlagsJson : [],
-      redFlags: Array.isArray(insight.redFlagsJson) ? insight.redFlagsJson : [],
-      lastMessageExcerpt: insight.lastMessageExcerpt,
-      lastAnalyzedConversationId: insight.lastAnalyzedConversationId,
-      relationshipNarrative: insight.relationshipNarrative,
-      narrativeLanguage: insight.narrativeLanguage,
-      narrativeUpdatedAt: insight.narrativeUpdatedAt?.toISOString() ?? null,
-      updatedAt: insight.updatedAt.toISOString(),
-    };
+    return toInsightResponse(insight);
   },
 };

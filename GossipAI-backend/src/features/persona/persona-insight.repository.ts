@@ -11,6 +11,23 @@ export interface InsightCommit {
   importJob?: { id: string; workerToken: string };
 }
 export const personaInsightRepository = {
+  /**
+   * The saved insight when nothing it reads has changed since it was made, else null.
+   * Inputs: persona fields, completed WhatsApp imports, the character analysis and
+   * the memory of the persona's chats (a status or opt-in change also moves a chat's updatedAt).
+   */
+  async findUnchanged(personaId: string, language: string) {
+    const insight = await prisma.personaInsight.findUnique({ where: { personaId }, include: { persona: { select: { updatedAt: true } } } });
+    const since = insight?.evidenceSnapshotAt;
+    if (!insight || !since || insight.narrativeLanguage !== language || insight.persona.updatedAt > since) return null;
+    const [newerImport, newerCharacterAnalysis, newerConversation] = await Promise.all([
+      // An import is merged in the same transaction that saves the insight, so compare with the save.
+      prisma.personaWhatsAppImport.findFirst({ where: { personaId, status: "completed", endedAt: { gt: insight.updatedAt } }, select: { id: true } }),
+      prisma.personaCharacterAnalysis.findFirst({ where: { personaId, updatedAt: { gt: since } }, select: { personaId: true } }),
+      prisma.conversation.findFirst({ where: { personaId, OR: [{ updatedAt: { gt: since } }, { state: { is: { updatedAt: { gt: since } } } }] }, select: { id: true } }),
+    ]);
+    return newerImport || newerCharacterAnalysis || newerConversation ? null : insight;
+  },
   async save(input: InsightCommit) {
     const { output, personaId } = input;
     return prisma.$transaction(async (tx) => {
