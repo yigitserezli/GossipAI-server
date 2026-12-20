@@ -14,3 +14,6 @@ GossipAI-backend/client_secret_*.json
 
 # Local-only notes for Codex/operator tasks. Never commit secrets here.
 .codex-local/
+
+# Local copies of keys and credentials. Never committed.
+.secrets/
