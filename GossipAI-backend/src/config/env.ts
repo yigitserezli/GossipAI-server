@@ -52,6 +52,10 @@ const envSchema = z.object({
   R2_SECRET_ACCESS_KEY: optionalTrimmedString,
   R2_BUCKET: optionalTrimmedString,
   R2_PUBLIC_BASE_URL: optionalTrimmedString,
+  // Workers AI translates training chats in the admin panel. The account id falls back to R2's.
+  CLOUDFLARE_ACCOUNT_ID: optionalTrimmedString,
+  CLOUDFLARE_AI_API_TOKEN: optionalTrimmedString,
+  CLOUDFLARE_TRANSLATION_MODEL: z.string().min(1).default("@cf/meta/m2m100-1.2b"),
   NOTIFICATION_SCHEDULER_ENABLED: booleanFromEnv.default(schedulerEnabledByDefault),
   NOTIFICATION_SCHEDULER_CRON: z.string().default("0 9,21 * * *"),
   NOTIFICATION_SCHEDULER_TIMEZONE: z.string().default("UTC"),

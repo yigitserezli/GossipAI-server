@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ImageIcon, MessagesSquareIcon, ShieldCheckIcon, UserRoundIcon } from "lucide-react";
+import { ImageIcon, LanguagesIcon, MessagesSquareIcon, ShieldCheckIcon, UserRoundIcon } from "lucide-react";
 import { z } from "zod";
-import { useApiQuery } from "@/lib/query/hooks";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { useApiMutation, useApiQuery } from "@/lib/query/hooks";
 import { cn } from "@/lib/utils";
 import {
   AdminPageHeader,
@@ -53,6 +55,15 @@ const conversationsSchema = z.object({
   ),
 });
 
+const translationsSchema = z.object({
+  targetLang: z.string(),
+  translations: z.array(z.object({ messageId: z.string(), text: z.string() })),
+});
+
+/** The API translates at most this many messages per request. */
+const TRANSLATION_BATCH_SIZE = 50;
+const TARGET_LANGUAGE = "tr";
+
 const MODE_LABELS: Record<string, string> = {
   HELP_ME_REPLY: "Yanıt yardımı",
   SITUATION_ANALYSIS: "Durum analizi",
@@ -95,6 +106,63 @@ export function AdminTrainingChats() {
   const conversations = conversationsQuery.data?.conversations ?? [];
   const activeConversation =
     conversations.find((conversation) => conversation.id === selectedConversationId) ?? conversations[0] ?? null;
+
+  // Translations are kept for the session, so switching back and forth costs no quota.
+  const [translations, setTranslations] = useState<Record<string, string>>({});
+  const [translatedView, setTranslatedView] = useState<ReadonlySet<string>>(new Set());
+  const [translatingIds, setTranslatingIds] = useState<ReadonlySet<string>>(new Set());
+
+  const translateMutation = useApiMutation({
+    schema: translationsSchema,
+    request: ({ userId, messageIds }: { userId: string; messageIds: string[] }) => ({
+      method: "POST",
+      url: `/admin/training-users/${userId}/translations`,
+      data: { messageIds, targetLang: TARGET_LANGUAGE },
+    }),
+    options: { meta: { skipSuccessToast: true, errorMessage: "Çeviri yapılamadı" } },
+  });
+
+  // Messages are written in the user's app language; a Turkish user needs no translation.
+  const canTranslate = Boolean(activeUser) && !activeUser?.preferredLanguage.toLowerCase().startsWith(TARGET_LANGUAGE);
+  const translatableIds = (activeConversation?.messages ?? [])
+    .filter((message) => message.content.trim())
+    .map((message) => message.id);
+  const conversationTranslated =
+    translatableIds.length > 0 && translatableIds.every((id) => translatedView.has(id));
+  const conversationTranslating = translatableIds.some((id) => translatingIds.has(id));
+
+  const updateSet = (setter: typeof setTranslatedView, ids: string[], add: boolean) =>
+    setter((previous) => {
+      const next = new Set(previous);
+      ids.forEach((id) => (add ? next.add(id) : next.delete(id)));
+      return next;
+    });
+
+  /** Shows the translation of `ids`, fetching only the ones not translated yet. */
+  const showTranslation = async (ids: string[]) => {
+    if (!activeUser) return;
+    const missing = ids.filter((id) => translations[id] === undefined && !translatingIds.has(id));
+    updateSet(setTranslatingIds, missing, true);
+    const translatedIds = ids.filter((id) => translations[id] !== undefined);
+    try {
+      for (let start = 0; start < missing.length; start += TRANSLATION_BATCH_SIZE) {
+        const batch = missing.slice(start, start + TRANSLATION_BATCH_SIZE);
+        const result = await translateMutation.mutateAsync({ userId: activeUser.id, messageIds: batch });
+        setTranslations((previous) => ({
+          ...previous,
+          ...Object.fromEntries(result.translations.map((item) => [item.messageId, item.text])),
+        }));
+        translatedIds.push(...result.translations.map((item) => item.messageId));
+      }
+    } catch {
+      // The query client already shows the error toast; whatever arrived before it stays.
+    } finally {
+      updateSet(setTranslatingIds, missing, false);
+      updateSet(setTranslatedView, translatedIds, true);
+    }
+  };
+
+  const showOriginal = (ids: string[]) => updateSet(setTranslatedView, ids, false);
 
   return (
     <div className="space-y-7">
@@ -206,19 +274,45 @@ export function AdminTrainingChats() {
         <Panel className="flex min-h-[520px] flex-col overflow-hidden">
           {activeConversation ? (
             <div key={activeConversation.id} className="admin-enter-side flex min-h-0 flex-1 flex-col">
-              <div className="border-b border-[var(--admin-hairline)] px-6 py-4">
-                <p className="text-[16px] font-semibold tracking-[-0.01em]">
-                  {activeConversation.title || modeLabel(activeConversation.mode)}
-                </p>
-                <p className="mt-0.5 text-[13px] text-muted-foreground">
-                  {activeUser?.name} · {modeLabel(activeConversation.mode)}
-                  {activeConversation.relation ? ` · ${activeConversation.relation}` : ""} ·{" "}
-                  {formatDateTime(conversationsQuery.data?.grantedAt)} sonrası
-                </p>
+              <div className="flex items-start gap-4 border-b border-[var(--admin-hairline)] px-6 py-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[16px] font-semibold tracking-[-0.01em]">
+                    {activeConversation.title || modeLabel(activeConversation.mode)}
+                  </p>
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                    {activeUser?.name} · {modeLabel(activeConversation.mode)}
+                    {activeConversation.relation ? ` · ${activeConversation.relation}` : ""} ·{" "}
+                    {formatDateTime(conversationsQuery.data?.grantedAt)} sonrası
+                  </p>
+                </div>
+                {canTranslate && translatableIds.length > 0 ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="shrink-0 rounded-full"
+                    disabled={conversationTranslating}
+                    onClick={() =>
+                      conversationTranslated ? showOriginal(translatableIds) : void showTranslation(translatableIds)
+                    }
+                  >
+                    {conversationTranslating ? (
+                      <Spinner className="size-3.5" />
+                    ) : (
+                      <LanguagesIcon className="size-3.5" strokeWidth={1.8} />
+                    )}
+                    {conversationTranslating
+                      ? "Çevriliyor…"
+                      : conversationTranslated
+                        ? "Orijinali göster"
+                        : "Türkçeye çevir"}
+                  </Button>
+                ) : null}
               </div>
               <div className="max-h-[calc(100dvh-320px)] flex-1 space-y-4 overflow-y-auto px-6 py-6">
                 {activeConversation.messages.map((message) => {
                   const fromUser = message.role === "user";
+                  const showingTranslation = translatedView.has(message.id) && translations[message.id] !== undefined;
+                  const translating = translatingIds.has(message.id);
                   return (
                     <div key={message.id} className={cn("flex gap-3", fromUser ? "flex-row-reverse" : "flex-row")}>
                       <span
@@ -243,15 +337,40 @@ export function AdminTrainingChats() {
                               : "rounded-tl-[6px] border border-[var(--admin-hairline)] bg-white/[0.03]"
                           )}
                         >
-                          {message.content}
+                          {showingTranslation ? translations[message.id] : message.content}
                           {message.hasImage ? (
                             <span className="mt-2 flex items-center gap-1.5 text-[12px] opacity-75">
                               <ImageIcon className="size-3.5" /> Görsel eklendi
                             </span>
                           ) : null}
                         </div>
-                        <p className="px-1 text-[11px] text-muted-foreground">
+                        <p
+                          className={cn(
+                            "flex items-center gap-2 px-1 text-[11px] text-muted-foreground",
+                            fromUser && "justify-end"
+                          )}
+                        >
                           <TimeAgo value={message.createdAt} />
+                          {canTranslate && message.content.trim() ? (
+                            <>
+                              <span aria-hidden>·</span>
+                              {translating ? (
+                                <span className="inline-flex items-center gap-1">
+                                  <Spinner className="size-3" /> Çevriliyor…
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="font-medium transition-colors hover:text-foreground"
+                                  onClick={() =>
+                                    showingTranslation ? showOriginal([message.id]) : void showTranslation([message.id])
+                                  }
+                                >
+                                  {showingTranslation ? "Orijinali göster" : "Çevir"}
+                                </button>
+                              )}
+                            </>
+                          ) : null}
                         </p>
                       </div>
                     </div>
