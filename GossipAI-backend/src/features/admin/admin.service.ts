@@ -2,9 +2,25 @@ import { prisma } from "../../lib/prisma";
 import { assertAdminAccess } from "../../shared/auth/admin-access";
 import { AppError } from "../../shared/errors/app-error";
 import { modelTrainingConsentService } from "../auth/model-training-consent.service";
+import { translateTexts, translationConfigFromEnv } from "./training-translation";
 import type { AuthContextUser } from "../../shared/types/auth";
 
 type SupportTicketStatus = "open" | "in_progress" | "resolved";
+
+/** When the user allowed review; throws once the permission is gone. */
+const requireTrainingConsent = async (userId: string) => {
+  const grantedAt = await modelTrainingConsentService.activeSince(userId);
+  if (!grantedAt) {
+    throw new AppError(
+      "This user has not allowed their conversations to be reviewed.",
+      403,
+      undefined,
+      "TRAINING_CONSENT_REQUIRED",
+      true
+    );
+  }
+  return grantedAt;
+};
 
 export const adminService = {
   async listUsers(user: AuthContextUser) {
@@ -172,16 +188,7 @@ export const adminService = {
   async getTrainingConversations(adminUser: AuthContextUser, userId: string) {
     assertAdminAccess(adminUser);
 
-    const grantedAt = await modelTrainingConsentService.activeSince(userId);
-    if (!grantedAt) {
-      throw new AppError(
-        "This user has not allowed their conversations to be reviewed.",
-        403,
-        undefined,
-        "TRAINING_CONSENT_REQUIRED",
-        true
-      );
-    }
+    const grantedAt = await requireTrainingConsent(userId);
 
     console.info(`[admin] ${adminUser.email} opened training conversations of user ${userId}`);
 
@@ -219,6 +226,41 @@ export const adminService = {
           createdAt: message.createdAt,
         })),
       })),
+    };
+  },
+
+  /**
+   * Translates messages of one consenting user for review. Only messages that the
+   * training view itself would show are sent to Cloudflare; others are ignored.
+   */
+  async translateTrainingMessages(adminUser: AuthContextUser, userId: string, messageIds: string[], targetLang: string) {
+    assertAdminAccess(adminUser);
+
+    const grantedAt = await requireTrainingConsent(userId);
+    const config = translationConfigFromEnv();
+    if (!config) {
+      throw new AppError("Translation is not configured on the server.", 503, undefined, "TRANSLATION_NOT_CONFIGURED");
+    }
+
+    const [user, messages] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { preferredLanguage: true } }),
+      prisma.message.findMany({
+        where: { id: { in: messageIds }, createdAt: { gte: grantedAt }, conversation: { userId } },
+        select: { id: true, content: true, contentRedacted: true },
+      }),
+    ]);
+
+    console.info(`[admin] ${adminUser.email} translated ${messages.length} training messages of user ${userId}`);
+
+    const translated = await translateTexts(
+      messages.map((message) => message.contentRedacted ?? message.content ?? ""),
+      { sourceLang: user?.preferredLanguage ?? "en", targetLang },
+      { config }
+    );
+
+    return {
+      targetLang,
+      translations: messages.map((message, index) => ({ messageId: message.id, text: translated[index] })),
     };
   },
 };

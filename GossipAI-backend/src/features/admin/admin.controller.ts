@@ -78,3 +78,24 @@ export const getTrainingConversations: RequestHandler = async (req, res) => {
   const userId = z.string().trim().min(1).max(64).parse(req.params.id);
   res.status(200).json({ data: await adminService.getTrainingConversations(req.user, userId) });
 };
+
+const translateTrainingMessagesBodySchema = z.object({
+  messageIds: z.array(z.string().trim().min(1).max(64)).min(1).max(50),
+  targetLang: z
+    .string()
+    .trim()
+    .regex(/^[a-z]{2}(?:-[A-Za-z0-9]{2,8})?$/)
+    .default("tr"),
+});
+
+export const translateTrainingMessages: RequestHandler = async (req, res) => {
+  if (!req.user) {
+    throw new AppError("Authentication required.", 401, undefined, "AUTH_REQUIRED");
+  }
+
+  const userId = z.string().trim().min(1).max(64).parse(req.params.id);
+  const { messageIds, targetLang } = translateTrainingMessagesBodySchema.parse(req.body);
+  res
+    .status(200)
+    .json({ data: await adminService.translateTrainingMessages(req.user, userId, [...new Set(messageIds)], targetLang) });
+};
